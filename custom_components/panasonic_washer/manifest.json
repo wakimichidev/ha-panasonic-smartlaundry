@@ -1,0 +1,16 @@
+{
+  "domain": "panasonic_washer",
+  "name": "Panasonic SmartLaundry (スマホで洗濯)",
+  "after_dependencies": [],
+  "codeowners": [
+    "@wakimichidev"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/wakimichidev/ha-panasonic-smartlaundry",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/wakimichidev/ha-panasonic-smartlaundry/issues",
+  "requirements": [],
+  "version": "0.3.0"
+}

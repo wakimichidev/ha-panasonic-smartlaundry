@@ -1,0 +1,108 @@
+# 洗濯乾燥機のカード(custom:button-card)の見直し案 2026-12-17
+# 本番のダッシュボード(概要ビュー)の「洗濯乾燥機」カードを置き換える. カードの編集画面のコードエディタに貼る.
+# 変更点: 見た目を日本語の表示名ではなく sensor.<washer>_phase の attribute phase_raw_hex(0x0121)で決める.
+#   - 0D(乾燥残時間見直し中)・19 も乾燥の見た目、0F(修正すすぎ中)もすすぎ、16(ジェットほぐし)も脱水
+#   - 12・1A・1B(フィルター掃除のお知らせ)はフィルターのアイコンとオレンジの光
+#   - 0C(一時停止中)は一時停止のアイコン、00(運転待機)と 1C(停止)は光らせない
+#   - 運転中はラベルに残り時間(sensor.<washer>_remaining_time)、それ以外は最後に変わってからの時間
+#   - 長い表示(1B など)は文字を小さくして折り返す
+type: custom:button-card
+name: 洗濯乾燥機
+show_name: true
+show_icon: true
+show_state: true
+show_label: true
+entity: sensor.washer_phase
+tap_action:
+  action: more-info
+hold_action:
+  action: none
+variables:
+  # 0x0121 の値で見た目の組を決める(日本語の表示名に頼らない)
+  group: |
+    [[[
+      const p = (entity.attributes.phase_raw_hex || '').toUpperCase();
+      if (['12','1A','1B'].includes(p)) return 'filter';
+      if (['06','0D','18','19'].includes(p)) return 'dry';
+      if (['05','16'].includes(p)) return 'spin';
+      if (['03','0F'].includes(p)) return 'rinse';
+      if (['01','07','10','14'].includes(p)) return 'wash';
+      if (p === '08') return 'keep';
+      if (p === '0C') return 'pause';
+      if (p === '00') return 'ready';
+      if (p === '1C' || p === '') return 'off';
+      return 'other';
+    ]]]
+icon: |
+  [[[
+    return {filter: 'mdi:air-filter', dry: 'mdi:tumble-dryer', spin: 'mdi:sync',
+            rinse: 'mdi:water', wash: 'mdi:washing-machine', keep: 'mdi:weather-windy',
+            pause: 'mdi:pause-circle-outline', ready: 'mdi:washing-machine',
+            other: 'mdi:washing-machine', off: 'mdi:washing-machine-off'}[variables.group];
+  ]]]
+label: |
+  [[[
+    const r = states['sensor.washer_remaining_time'];
+    const g = variables.group;
+    if (['dry','spin','rinse','wash','other'].includes(g) && r && Number(r.state) > 0)
+      return `残り ${r.state} 分`;
+    return helpers.relativeTime(entity.last_changed);
+  ]]]
+styles:
+  grid:
+    - grid-template-areas: '"n" "i" "s" "l"'
+  card:
+    - box-shadow: |
+        [[[
+          const g = variables.group;
+          if (g === 'off' || g === 'ready') return 'none';
+          if (g === 'filter') return '0px 0px 12px rgba(255, 160, 0, 0.7)';
+          if (g === 'dry') return '0px 0px 12px rgba(178, 34, 34, 0.5)';
+          if (g === 'keep') return '0px 0px 12px rgba(255, 165, 0, 0.5)';
+          return '0px 0px 12px rgba(0, 150, 255, 0.5)';
+        ]]]
+  icon:
+    - width: 50%
+    - color: |
+        [[[
+          return {filter: 'orange', dry: 'firebrick', keep: 'orange', pause: 'gray',
+                  off: 'lightgray', ready: 'gray'}[variables.group] || 'dodgerblue';
+        ]]]
+    - animation: |
+        [[[
+          const g = variables.group;
+          if (g === 'spin') return 'spin-reverse 0.8s linear infinite';
+          if (g === 'dry') return 'pulse 2s ease-in-out infinite';
+          if (g === 'keep') return 'pulse 3s ease-in-out infinite';
+          if (g === 'filter') return 'pulse 1.5s ease-in-out infinite';
+          return 'none';
+        ]]]
+  name:
+    - font-size: 16px
+    - font-weight: bold
+  state:
+    - font-size: |
+        [[[ return (entity.state || '').length > 10 ? '14px' : '20px'; ]]]
+    - font-weight: bold
+    - white-space: normal
+    - color: |
+        [[[
+          return {filter: 'darkorange', dry: 'firebrick', keep: 'orange', pause: 'gray',
+                  off: 'gray', ready: 'gray'}[variables.group] || 'dodgerblue';
+        ]]]
+  label:
+    - color: gray
+    - font-size: 12px
+extra_styles: |
+  @keyframes spin-reverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.08); opacity: 0.75; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+layout_options:
+  grid_columns: 2
+  grid_rows: 3

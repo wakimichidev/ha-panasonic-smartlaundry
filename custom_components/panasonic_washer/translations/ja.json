@@ -1,0 +1,154 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Panasonic スマホで洗濯 認証設定",
+        "description": "**手順 1:** 下の Authorize URL をコピーして **Chrome** で開く。このダイアログは閉じない(閉じると URL が作り直され、code が使えなくなる)\n\n**手順 2:** F12 で DevTools →「**ネットワーク**」タブ →「**ログを保持**」(英語表示では Preserve log)にチェック。種類のフィルタは「**すべて**」にする(「Fetch/XHR」だと必要な行が表示されない)\n\n**手順 3:** CLUB Panasonic の**メールアドレス**とパスワードでログイン(英数字のログイン ID は 2026-11-04 に廃止)。reCAPTCHA は普通に人間として通過\n\n**手順 4:** ログイン後、画面はスピナーが回ったまま止まる(またはエラー画面になる)。これは正常\n\n**手順 5:** ネットワーク一覧の末尾にある、ステータスが「**(キャンセル)**」の赤い行 `callback?code=...` を右クリック →「コピー」→「**URL をコピー**」。URL をそのまま貼ってよい(統合が code を取り出す)(同じ URL は、その 1 行上にある 302 の `resume?state=...` 行のレスポンスヘッダー `location` にもある)\n\n**手順 6:** 下のフィールドに URL(または code だけ)を貼り付けて送信\n\n⚠️ code の有効期限は約 60 秒です。素早く操作してください。\n\n**Authorize URL:**\n```\n{authorize_url}\n```",
+        "data": {
+          "authorization_code": "Authorization Code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Panasonic スマホで洗濯 再認証",
+        "description": "🔁 **再認証が必要です**\n\nrefresh_token が無効化されたため、以後のサーバ通信ができなくなりました。通常運用では起こりませんが、以下のケースで発生します:\n\n- 同じ refresh_token を別アプリ・別スクリプトと並行使用した(rotation chain 干渉)\n- HA を長期間停止していた(token absolute lifetime 超過)\n- Panasonic 側のセッション失効 / アカウント側変更\n\n**reCAPTCHA がある関係で全自動再認証はできません**。初回セットアップと同じ DevTools 経由の手順で新しい code を取得してください:\n\n**手順 1:** 下の Authorize URL をコピーして **Chrome** で開く。このダイアログは閉じない(閉じると URL が作り直され、code が使えなくなる)\n\n**手順 2:** F12 で DevTools →「**ネットワーク**」タブ →「**ログを保持**」(英語表示では Preserve log)にチェック。種類のフィルタは「**すべて**」にする(「Fetch/XHR」だと必要な行が表示されない)\n\n**手順 3:** CLUB Panasonic の**メールアドレス**とパスワードでログイン(英数字のログイン ID は 2026-11-04 に廃止)。reCAPTCHA は普通に人間として通過\n\n**手順 4:** ログイン後、画面はスピナーが回ったまま止まる(またはエラー画面になる)。これは正常\n\n**手順 5:** ネットワーク一覧の末尾にある、ステータスが「**(キャンセル)**」の赤い行 `callback?code=...` を右クリック →「コピー」→「**URL をコピー**」。URL をそのまま貼ってよい(統合が code を取り出す)(同じ URL は、その 1 行上にある 302 の `resume?state=...` 行のレスポンスヘッダー `location` にもある)\n\n**手順 6:** 下のフィールドに URL(または code だけ)を貼り付けて送信\n\n⚠️ **必ず初回登録時と同じ CLUB Panasonic アカウント** でログインしてください。別アカウントの場合は所有機器が一致せず登録が更新されません。\n\n**Authorize URL:**\n```\n{authorize_url}\n```",
+        "data": {
+          "authorization_code": "Authorization Code"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "認証に失敗しました。code が expire したか、無効な値です。Authorize URL を再度開いて新しい code を取得してください。",
+      "devices_failed": "機器一覧の取得に失敗しました。token は受理されましたが /user/devices 呼び出しが失敗しています。",
+      "invalid_input": "ブラウザの DevTools からコピーした authorization code を入力してください。"
+    },
+    "abort": {
+      "no_devices": "CLUB Panasonic アカウントに洗濯機が登録されていません。",
+      "already_configured": "この洗濯機はすでに設定済みです。",
+      "reauth_successful": "再認証に成功しました。新しい token で連携を再開しています。",
+      "appliance_mismatch": "ログインしたアカウントには、この HA に登録済みの洗濯機が見つかりません。**初回登録時と同じ CLUB Panasonic アカウント** で再認証してください。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "運転状態",
+        "state": {
+          "power_off": "電源オフ",
+          "course_selected": "コース選択中",
+          "running": "運転中",
+          "fluffy_keep": "ふんわりキープ",
+          "filter_alarm": "フィルター掃除のお知らせ",
+          "unknown": "不明"
+        }
+      },
+      "phase": {
+        "name": "動作フェーズ"
+      },
+      "course": {
+        "name": "コース"
+      },
+      "remaining_minutes": {
+        "name": "残り時間"
+      },
+      "current_phase_minutes": {
+        "name": "現フェーズ残り"
+      },
+      "remaining_predicted": {
+        "name": "現フェーズ残り(予測)"
+      },
+      "detergent": {
+        "name": "洗剤"
+      },
+      "softener": {
+        "name": "柔軟剤"
+      },
+      "last_polled_at": {
+        "name": "最終ポーリング日時"
+      },
+      "transition": {
+        "name": "運転の段階"
+      },
+      "error_code": {
+        "name": "異常コード"
+      },
+      "firmware": {
+        "name": "無線モジュールのソフト版"
+      }
+    },
+    "binary_sensor": {
+      "running": {
+        "name": "運転中"
+      },
+      "remote_enabled": {
+        "name": "遠隔操作 ON"
+      },
+      "filter_alarm": {
+        "name": "乾燥フィルター掃除"
+      },
+      "door_open": {
+        "name": "扉"
+      },
+      "abnormal": {
+        "name": "異常"
+      },
+      "detergent_low": {
+        "name": "洗剤タンク残量少"
+      },
+      "softener_low": {
+        "name": "柔軟剤タンク残量少"
+      },
+      "child_lock": {
+        "name": "チャイルドロック"
+      },
+      "reservation": {
+        "name": "予約"
+      }
+    },
+    "button": {
+      "force_refresh": {
+        "name": "今すぐ更新(強制 fresh)"
+      },
+      "remote_start": {
+        "name": "遠隔スタート(一時停止中は再開)"
+      },
+      "remote_pause": {
+        "name": "遠隔一時停止"
+      },
+      "remote_stop": {
+        "name": "遠隔停止"
+      },
+      "remote_reserve": {
+        "name": "予約する"
+      },
+      "remote_cancel_reservation": {
+        "name": "予約キャンセル"
+      }
+    },
+    "select": {
+      "remote_course": {
+        "name": "遠隔操作のコース"
+      }
+    },
+    "time": {
+      "reservation_finish": {
+        "name": "予約の終了時刻"
+      }
+    }
+  },
+  "services": {
+    "fetch_model_profiles": {
+      "name": "機種情報を取る",
+      "description": "他の洗濯機の機種情報(device/info・laundry/command)を取って /config/panasonic_washer_profiles に書く(読み取りだけ)。",
+      "fields": {
+        "product_numbers": {
+          "name": "品番",
+          "description": "アプリの対応機種の一覧にある品番。"
+        },
+        "all_models": {
+          "name": "全機種",
+          "description": "一覧の機種ごとに品番を 1 つずつ取る。"
+        }
+      }
+    }
+  }
+}

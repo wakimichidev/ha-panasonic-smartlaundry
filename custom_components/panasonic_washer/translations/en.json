@@ -1,0 +1,98 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Panasonic SmartLaundry authentication",
+        "description": "Step 1 — Copy the **Authorize URL** below and open it in **Chrome**. Keep this dialog open: closing it regenerates the URL and the code will no longer be accepted.\n\nStep 2 — Press F12 → **Network** tab → check **Preserve log** (Japanese UI: 「ログを保持」). Set the type filter to **All** — with **Fetch/XHR** the rows you need are hidden.\n\nStep 3 — Sign in with your CLUB Panasonic **email address** and password (alphanumeric login IDs were discontinued on 2026-11-04). Pass reCAPTCHA as a human.\n\nStep 4 — After sign-in the page keeps showing a spinner (or an error page). This is expected.\n\nStep 5 — At the bottom of the Network list, find the red row `callback?code=...` with status **(canceled)**. Right-click → Copy → **Copy URL**. You can paste the whole URL; the integration takes the code out of it. (The same URL is also in the `location` response header of the `resume?state=...` row with status 302, just above it.)\n\nStep 6 — Paste the URL (or only the code) below and Submit.\n\n⚠️ Code expires in ~60 seconds.\n\n**Authorize URL:**\n```\n{authorize_url}\n```",
+        "data": {
+          "authorization_code": "Authorization code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Panasonic SmartLaundry reauthentication",
+        "description": "🔁 **Reauthentication required**\n\nThe stored refresh_token has been invalidated. This does NOT happen during normal operation — only in exceptional cases:\n\n- The same refresh_token was used in parallel by another app/script (rotation chain interference)\n- HA was offline long enough to exceed the token's absolute lifetime\n- Panasonic-side session revocation or account change\n\n**Fully automatic reauth is not possible** because reCAPTCHA blocks server-to-server login. Please obtain a new code via DevTools, the same way as the initial setup:\n\nStep 1 — Copy the **Authorize URL** below and open it in **Chrome**. Keep this dialog open: closing it regenerates the URL and the code will no longer be accepted.\n\nStep 2 — Press F12 → **Network** tab → check **Preserve log** (Japanese UI: 「ログを保持」). Set the type filter to **All** — with **Fetch/XHR** the rows you need are hidden.\n\nStep 3 — Sign in with your CLUB Panasonic **email address** and password (alphanumeric login IDs were discontinued on 2026-11-04). Pass reCAPTCHA as a human.\n\nStep 4 — After sign-in the page keeps showing a spinner (or an error page). This is expected.\n\nStep 5 — At the bottom of the Network list, find the red row `callback?code=...` with status **(canceled)**. Right-click → Copy → **Copy URL**. You can paste the whole URL; the integration takes the code out of it. (The same URL is also in the `location` response header of the `resume?state=...` row with status 302, just above it.)\n\nStep 6 — Paste the URL (or only the code) below and Submit.\n\n⚠️ Use the **same CLUB Panasonic account** as the initial registration. A different account will not match the registered washer and the reauth will be rejected.\n\n**Authorize URL:**\n```\n{authorize_url}\n```",
+        "data": {
+          "authorization_code": "Authorization code"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Token exchange failed. The code may have expired or is invalid. Re-open the Authorize URL.",
+      "devices_failed": "Failed to fetch the device list. The token was accepted but /user/devices errored.",
+      "invalid_input": "Please paste the authorization code copied from the browser DevTools."
+    },
+    "abort": {
+      "no_devices": "No washers found on your CLUB Panasonic account.",
+      "already_configured": "This washer is already configured.",
+      "reauth_successful": "Reauthentication succeeded. Reconnecting with the new tokens.",
+      "appliance_mismatch": "The signed-in account does not own the washer registered in this HA instance. Please reauthenticate with the **same CLUB Panasonic account** as the initial setup."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "State",
+        "state": {
+          "power_off": "Power off",
+          "course_selected": "Course selected",
+          "running": "Running",
+          "fluffy_keep": "Fluffy keep",
+          "filter_alarm": "Filter cleaning required",
+          "unknown": "Unknown"
+        }
+      },
+      "phase": {"name": "Phase"},
+      "course": {"name": "Course"},
+      "remaining_minutes": {"name": "Remaining time"},
+      "current_phase_minutes": {"name": "Current phase remaining"},
+      "remaining_predicted": {"name": "Current phase remaining (predicted)"},
+      "detergent": {"name": "Detergent"},
+      "softener": {"name": "Softener"},
+      "last_polled_at": {"name": "Last polled at"},
+      "transition": {"name": "Transition"},
+      "error_code": {"name": "Error code"},
+      "firmware": {"name": "Firmware"}
+    },
+    "binary_sensor": {
+      "running": {"name": "Running"},
+      "remote_enabled": {"name": "Remote operation enabled"},
+      "filter_alarm": {"name": "Filter alarm"},
+      "door_open": {"name": "Door open"},
+      "abnormal": {"name": "Abnormal"},
+      "detergent_low": {"name": "Detergent low"},
+      "softener_low": {"name": "Softener low"},
+      "child_lock": {"name": "Child lock"},
+      "reservation": {"name": "Reservation"}
+    },
+    "button": {
+      "force_refresh": {"name": "Refresh now (force fresh)"},
+      "remote_start": {"name": "Remote start"},
+      "remote_pause": {"name": "Remote pause"},
+      "remote_stop": {"name": "Remote stop"},
+      "remote_reserve": {"name": "Remote reserve"},
+      "remote_cancel_reservation": {"name": "Cancel reservation"}
+    },
+    "select": {
+      "remote_course": {"name": "Remote course"}
+    },
+    "time": {
+      "reservation_finish": {"name": "Reservation finish time"}
+    }
+  },
+  "services": {
+    "fetch_model_profiles": {
+      "name": "Fetch model profiles",
+      "description": "Fetch device/info and laundry/command for other washer models and write them to /config/panasonic_washer_profiles (read only).",
+      "fields": {
+        "product_numbers": {
+          "name": "Product numbers",
+          "description": "Product numbers from the app's model list."
+        },
+        "all_models": {
+          "name": "All models",
+          "description": "Fetch one product number per model in the app's list."
+        }
+      }
+    }
+  }
+}

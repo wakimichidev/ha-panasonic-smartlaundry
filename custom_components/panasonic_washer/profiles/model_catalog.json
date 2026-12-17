@@ -1,0 +1,1141 @@
+{
+ "_source": "Panasonic の対応機種の一覧 https://cot.wad.apws.panasonic.com/common/models/<版>/models.csv(認証なしの公開ファイル)。版 9(2026-12-17 時点で最新)に、版 7・8 にだけある品番を足した",
+ "models": [
+  {
+   "product_number": "NA-LX129FL-W",
+   "com_id": "NA-LX129F",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129FR-W",
+   "com_id": "NA-LX129F",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129FL-C",
+   "com_id": "NA-LX129F",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129FR-C",
+   "com_id": "NA-LX129F",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129FRWJ",
+   "com_id": "NA-LX129F",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129FLCJ",
+   "com_id": "NA-LX129F",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129EL-W",
+   "com_id": "NA-LX129E",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129ER-W",
+   "com_id": "NA-LX129E",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129EL-C",
+   "com_id": "NA-LX129E",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129ER-C",
+   "com_id": "NA-LX129E",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129ERWJ",
+   "com_id": "NA-LX129E",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129ELCJ",
+   "com_id": "NA-LX129E",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129DL-W",
+   "com_id": "NA-LX129D",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129DR-W",
+   "com_id": "NA-LX129D",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129DL-C",
+   "com_id": "NA-LX129D",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129DR-C",
+   "com_id": "NA-LX129D",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129DL-U",
+   "com_id": "NA-LX129D",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129DR-J",
+   "com_id": "NA-LX129D",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129CL-W",
+   "com_id": "NA-LX129C",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129CR-W",
+   "com_id": "NA-LX129C",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129CL-J",
+   "com_id": "NA-LX129C",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129CR-J",
+   "com_id": "NA-LX129C",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129BL-W",
+   "com_id": "NA-LX129B",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129BR-W",
+   "com_id": "NA-LX129B",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129BL-J",
+   "com_id": "NA-LX129B",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129BR-J",
+   "com_id": "NA-LX129B",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129AL-W",
+   "com_id": "NA-LX129A",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2021,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129AR-W",
+   "com_id": "NA-LX129A",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2021,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129AL-J",
+   "com_id": "NA-LX129A",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2021,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129AR-J",
+   "com_id": "NA-LX129A",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2021,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX900BL-C",
+   "com_id": "NA-VX900B",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2020,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX900BL-W",
+   "com_id": "NA-VX900B",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2020,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX900BR-C",
+   "com_id": "NA-VX900B",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2020,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX900BR-W",
+   "com_id": "NA-VX900B",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2020,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX900AL-N",
+   "com_id": "NA-VX900A",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2019,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX900AL-W",
+   "com_id": "NA-VX900A",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2019,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX900AR-N",
+   "com_id": "NA-VX900A",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2019,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX900AR-W",
+   "com_id": "NA-VX900A",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2019,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX9900L-N",
+   "com_id": "NA-VX9900",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2018,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX9900L-W",
+   "com_id": "NA-VX9900",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2018,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX9900R-N",
+   "com_id": "NA-VX9900",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2018,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX9900R-W",
+   "com_id": "NA-VX9900",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2018,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX9800L-N",
+   "com_id": "NA-VX9800",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2017,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX9800L-W",
+   "com_id": "NA-VX9800",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2017,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX9800R-N",
+   "com_id": "NA-VX9800",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2017,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VX9800R-W",
+   "com_id": "NA-VX9800",
+   "module_version": 1,
+   "ui": "DRUM_GUI",
+   "release_year": 2017,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127FL-W",
+   "com_id": "NA-LX127F",
+   "module_version": 2,
+   "ui": "DRUM_LCD_GUI",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127FR-W",
+   "com_id": "NA-LX127F",
+   "module_version": 2,
+   "ui": "DRUM_LCD_GUI",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127FLWJ",
+   "com_id": "NA-LX127F",
+   "module_version": 2,
+   "ui": "DRUM_LCD_GUI",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-SLX12FL-W",
+   "com_id": "NA-SLX12F",
+   "module_version": 2,
+   "ui": "DRUM_LCD_GUI",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-SLX12FR-W",
+   "com_id": "NA-SLX12F",
+   "module_version": 2,
+   "ui": "DRUM_LCD_GUI",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA12V6-W",
+   "com_id": "NA-FA12V6",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA12V6WJ",
+   "com_id": "NA-FA12V6",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2026,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA12V5-W",
+   "com_id": "NA-FA12V5",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA12V5-J",
+   "com_id": "NA-FA12V5",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA11K5-N",
+   "com_id": "NA-FA11K5",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA11K5-U",
+   "com_id": "NA-FA11K5",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA10K5-W",
+   "com_id": "NA-FA10K5",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA10K5-N",
+   "com_id": "NA-FA10K5",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA9K5-W",
+   "com_id": "NA-FA9K5",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA8K5-W",
+   "com_id": "NA-FA8K5",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-F10AKE5-S",
+   "com_id": "NA-F10AKE5",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-F9AKE5-S",
+   "com_id": "NA-F9AKE5",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-F8AKE5-S",
+   "com_id": "NA-F8AKE5",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA12V3-W",
+   "com_id": "NA-FA12V3",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA11K3-N",
+   "com_id": "NA-FA11K3",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA10K3-N",
+   "com_id": "NA-FA10K3",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA10K3-W",
+   "com_id": "NA-FA10K3",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA9K3-W",
+   "com_id": "NA-FA9K3",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA8K3-W",
+   "com_id": "NA-FA8K3",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-F10AKE4-S",
+   "com_id": "NA-F10AKE4",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-F9AKE4-S",
+   "com_id": "NA-F9AKE4",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-F8AKE4-S",
+   "com_id": "NA-F8AKE4",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA12V2-W",
+   "com_id": "NA-FA12V2",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA11K2-N",
+   "com_id": "NA-FA11K2",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA10K2-N",
+   "com_id": "NA-FA10K2",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA10K2-W",
+   "com_id": "NA-FA10K2",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA9K2-W",
+   "com_id": "NA-FA9K2",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA8K2-W",
+   "com_id": "NA-FA8K2",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FW10K2-N",
+   "com_id": "NA-FW10K2",
+   "module_version": 2,
+   "ui": "TOP_FLS",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-F10AKE3-S",
+   "com_id": "NA-F10AKE3",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-F9AKE3-S",
+   "com_id": "NA-F9AKE3",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-F8AKE3-S",
+   "com_id": "NA-F8AKE3",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FW10K1-N",
+   "com_id": "NA-FW10K1",
+   "module_version": 2,
+   "ui": "TOP_FLS",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA12V1-W",
+   "com_id": "NA-FA12V1",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-FA11K1-N",
+   "com_id": "NA-FA11K1",
+   "module_version": 2,
+   "ui": "TOP_TEM",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127EL-W",
+   "com_id": "NA-LX127E",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127ER-W",
+   "com_id": "NA-LX127E",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127ELWJ",
+   "com_id": "NA-LX127E",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-SD10UBL-W",
+   "com_id": "NA-SD10UB",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-SD10UBLWJ",
+   "com_id": "NA-SD10UB",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2025,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127DL-W",
+   "com_id": "NA-LX127D",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127DR-W",
+   "com_id": "NA-LX127D",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127DL-J",
+   "com_id": "NA-LX127D",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2900L-K",
+   "com_id": "NA-VG2900",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-SD10UAL-W",
+   "com_id": "NA-SD10UA",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-SD10UAL-J",
+   "com_id": "NA-SD10UA",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2024,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127CL-W",
+   "com_id": "NA-LX127C",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127CR-W",
+   "com_id": "NA-LX127C",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127CL-J",
+   "com_id": "NA-LX127C",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2800L-K",
+   "com_id": "NA-VG2800",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2800R-K",
+   "com_id": "NA-VG2800",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2800L-S",
+   "com_id": "NA-VG2800",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2800R-S",
+   "com_id": "NA-VG2800",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2023,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127BL-W",
+   "com_id": "NA-LX127B",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127BR-W",
+   "com_id": "NA-LX127B",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127BL-J",
+   "com_id": "NA-LX127B",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127BR-J",
+   "com_id": "NA-LX127B",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2700L-K",
+   "com_id": "NA-VG2700",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2700R-K",
+   "com_id": "NA-VG2700",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2700L-S",
+   "com_id": "NA-VG2700",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2700R-S",
+   "com_id": "NA-VG2700",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2022,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127AL-W",
+   "com_id": "NA-LX127A",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2021,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127AR-W",
+   "com_id": "NA-LX127A",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2021,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127AL-J",
+   "com_id": "NA-LX127A",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2021,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX127AR-J",
+   "com_id": "NA-LX127A",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2021,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2600L-K",
+   "com_id": "NA-VG2600",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2021,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2600R-K",
+   "com_id": "NA-VG2600",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2021,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2600L-S",
+   "com_id": "NA-VG2600",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2021,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2600R-S",
+   "com_id": "NA-VG2600",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2021,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2500L-X",
+   "com_id": "NA-VG2500",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2020,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2500R-X",
+   "com_id": "NA-VG2500",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2020,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG1500L-S",
+   "com_id": "NA-VG1500",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2020,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG1500R-S",
+   "com_id": "NA-VG1500",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2020,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2400L-X",
+   "com_id": "NA-VG2400",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2019,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2400R-X",
+   "com_id": "NA-VG2400",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2019,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG1400L-S",
+   "com_id": "NA-VG1400",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2019,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG1400L-W",
+   "com_id": "NA-VG1400",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2019,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG1400R-S",
+   "com_id": "NA-VG1400",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2019,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2300L-X",
+   "com_id": "NA-VG2300",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2018,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2300R-X",
+   "com_id": "NA-VG2300",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2018,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG1300L-P",
+   "com_id": "NA-VG1300",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2018,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG1300L-S",
+   "com_id": "NA-VG1300",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2018,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG1300R-S",
+   "com_id": "NA-VG1300",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2018,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2200L-X",
+   "com_id": "NA-VG2200",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2017,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG2200R-X",
+   "com_id": "NA-VG2200",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2017,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG1200L-P",
+   "com_id": "NA-VG1200",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2017,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG1200L-S",
+   "com_id": "NA-VG1200",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2017,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-VG1200R-S",
+   "com_id": "NA-VG1200",
+   "module_version": 1,
+   "ui": "DRUM_LCD",
+   "release_year": 2017,
+   "listed": "v9"
+  },
+  {
+   "product_number": "NA-LX129ELWJ",
+   "com_id": "NA-LX129E",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2025,
+   "listed": "v7 のみ(以降の版の登録画面の一覧から外れた)"
+  },
+  {
+   "product_number": "NA-LX129ERCJ",
+   "com_id": "NA-LX129E",
+   "module_version": 2,
+   "ui": "DRUM_GUI",
+   "release_year": 2025,
+   "listed": "v7 のみ(以降の版の登録画面の一覧から外れた)"
+  },
+  {
+   "product_number": "NA-LX127ERWJ",
+   "com_id": "NA-LX127E",
+   "module_version": 2,
+   "ui": "DRUM_LCD",
+   "release_year": 2025,
+   "listed": "v7 のみ(以降の版の登録画面の一覧から外れた)"
+  }
+ ]
+}

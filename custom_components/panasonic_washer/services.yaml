@@ -1,0 +1,11 @@
+fetch_model_profiles:
+  fields:
+    product_numbers:
+      example: "NA-LX129EL-W"
+      selector:
+        text:
+          multiple: true
+    all_models:
+      default: false
+      selector:
+        boolean:
