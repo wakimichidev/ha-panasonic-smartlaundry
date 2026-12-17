@@ -118,9 +118,8 @@ A dashboard card example (needs [button-card](https://github.com/custom-cards/bu
 - **Reserve** sends a finish-time reservation. The finish time must be at least the course's minimum time from now (10-minute steps)
   and within 24 hours. If the time of day has already passed, the next day is used.
 - If the washer refuses, the reason is shown and nothing is retried.
-- Another project's real-machine record ([1404423/ha-panasonic-laundry](https://github.com/1404423/ha-panasonic-laundry)) shows that a
-  plain start of the course selected on the washer works, while a reservation with **a different course** was refused. Keep the course
-  in **Remote course** the same as on the washer for the first try.
+- Keep the course in **Remote course** the same as the one selected on the washer; starting with a different course has not been
+  tested.
 - Remote courses and settable times come from Panasonic's course information, which is only returned for **your registered product
   number**. There is no remote power on/off.
 
@@ -156,12 +155,6 @@ python3 tests/run_all.py
 
 The tests replace Home Assistant with small stand-ins and need no extra packages. `tests/test_all_models.py` runs every model's
 information (`tests/fixtures_model_infos_20261217.json.gz`) through the integration.
-
-## Related projects
-
-- [1404423/ha-panasonic-laundry](https://github.com/1404423/ha-panasonic-laundry) — another integration for the same app (in the HACS
-  default store). Status, reservation from the washer's course history and start; tested on NA-LX127C.
-- [obynio/panasonic-smart-laundry](https://github.com/obynio/panasonic-smart-laundry) — read-only, on hold since a captcha was added to the login.
 
 ## License
 

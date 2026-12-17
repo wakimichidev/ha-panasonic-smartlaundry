@@ -116,8 +116,7 @@ Home Assistant 2024.4 以降が要ります。
 - **予約する**は終了時刻の予約を送ります。終了時刻は、今からそのコースの最短の時間以降(10 分単位)、24 時間以内です。
   時刻が今日はもう過ぎていれば翌日になります。
 - 洗濯機に断られたら理由を表示し、やり直しはしません。
-- 別のプロジェクトの実機の記録([1404423/ha-panasonic-laundry](https://github.com/1404423/ha-panasonic-laundry))では、洗濯機で選んだ
-  コースのままのスタートは動き、**違うコース**での予約は断られています。最初に試すときは、「遠隔操作のコース」を洗濯機と同じにしてください。
+- 「遠隔操作のコース」は、洗濯機で選んだコースと同じにしてください。違うコースでのスタートは試していません。
 - 遠隔で選べるコースと指定できる時間は Panasonic のコース情報から取り、これは**登録した品番**でしか返りません。電源の入・切は遠隔ではできません。
 
 ## 機種への対応のしかた
@@ -151,12 +150,6 @@ python3 tests/run_all.py
 
 試験は Home Assistant を小さな代わりの部品に置き換えるので、追加のパッケージは要りません。`tests/test_all_models.py` は全機種の
 機種情報(`tests/fixtures_model_infos_20261217.json.gz`)を統合に通します。
-
-## 関連するプロジェクト
-
-- [1404423/ha-panasonic-laundry](https://github.com/1404423/ha-panasonic-laundry) — 同じアプリ向けの別の統合(HACS の既定のストアにある)。
-  状態、洗濯機のコース履歴からの予約、スタート。NA-LX127C で試験
-- [obynio/panasonic-smart-laundry](https://github.com/obynio/panasonic-smart-laundry) — 読み取りだけ。ログインに captcha が入ってから休止中
 
 ## ライセンス
 
