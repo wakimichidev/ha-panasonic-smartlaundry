@@ -26,5 +26,3 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # Registration in home-assistant/brands is only needed for the HACS default store.
-          ignore: brands

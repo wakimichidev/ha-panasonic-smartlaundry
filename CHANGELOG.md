@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 (2026-12-17)
+
+- Packaging for the HACS default store: `country: JP` in `hacs.json`, `categories` in the manifest, HACS validation without ignored checks.
+  No change to the integration's behaviour.
+
 ## 0.3.1 (2026-12-17)
 
 - Remote control tested on NA-VX9800L: finish-time reservation, cancel reservation and start (with course) work; pause and stop are
