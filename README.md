@@ -21,7 +21,7 @@ course, remaining time, door, filter-cleaning alert, detergent tanks, error code
 - 🧺 Washer state that the app shows: phase (washing, rinsing, spinning, drying, fluffy keep …), course, remaining time
 - 🔔 **Dryer filter cleaning alert** as a binary sensor (the app shows it as 「フィルター掃除のお知らせ」)
 - 🚪 Door, child lock, reservation, error code (U11 / H21 / F01 style), detergent and softener tanks
-- ▶️ Remote start / pause / stop / finish-time reservation (only while the washer's **遠隔 (remote)** button is lit; see [Remote control](#remote-control))
+- ▶️ Remote start / finish-time reservation / cancel reservation (only while the washer's **遠隔 (remote)** button is lit; see [Remote control](#remote-control))
 - 🗂️ **Model tables are built from Panasonic's own model information** at start-up, so the integration follows your model's
   properties, course names and settable items instead of hard-coding one machine. Tested against the model information of all 60
   models in the app's list.
@@ -79,7 +79,7 @@ does not have are not created.
 
 | Entity | Description |
 |---|---|
-| `sensor` State | `power_off` / `course_selected` / `running` / `fluffy_keep` / `filter_alarm` / `unknown` |
+| `sensor` State | `power_off` / `course_selected` / `running` / `fluffy_keep` / `filter_alarm` / `reserved` / `unknown` |
 | `sensor` Phase | what the washer is doing now, in the app's words (洗い中, すすぎ中, 乾燥中, ふんわりキープ中, フィルター掃除のお知らせ …) |
 | `sensor` Course | the selected course, e.g. 「洗濯〜乾燥 おまかせ」; course settings (times, rinses, nanoe …) as attributes |
 | `sensor` Remaining time | minutes until the run finishes |
@@ -95,7 +95,7 @@ does not have are not created.
 | `binary_sensor` Abnormal, Child lock, Reservation | as named |
 | `binary_sensor` Detergent low / Softener low | dispenser tank level (drum models; top-load models do not report it) |
 | `button` Refresh now | reads fresh values from the washer |
-| `button` Remote start / pause / stop, Reserve, Cancel reservation | remote commands (see below) |
+| `button` Remote start, Reserve, Cancel reservation (pause / stop on models other than NA-VX9800) | remote commands (see below) |
 | `select` Remote course | the course to send with Remote start / Reserve (defaults to the course selected on the washer) |
 | `time` Reservation finish time | when a reserved run should be **finished** |
 
@@ -103,16 +103,18 @@ A dashboard card example (needs [button-card](https://github.com/custom-cards/bu
 
 ## Remote control
 
-> [!CAUTION]
-> **Not yet tested on a real washer by this project.** The requests are built exactly as the official app builds them (details in
-> [docs/device_spec.md](docs/device_spec.md), chapter 10), but the first real run is still to come. Pause, stop and resume are **not**
-> offered by the official app at all.
+> [!NOTE]
+> **Tested on NA-VX9800L (2026-12-17):** finish-time reservation, cancel reservation and start (with course) work.
+> **Pause and stop are refused** by the washer (HTTP 400 `L3E11-018-1302`), before and while running; the official app does not offer
+> them either. On NA-VX9800 those two buttons are therefore not created (0.3.1). Other models still get them, untested.
+> Details: [docs/device_spec.md](docs/device_spec.md), 10.5.
 
 - The washer accepts commands only while its **遠隔 (remote) button** has been pressed and the lamp is lit. The remote buttons are
   unavailable otherwise. Someone has to load the drum and close the door — the lamp is the physical safety gate.
 - Before sending, the integration reads the washer again and refuses (without sending) unless it is switched on, the door is closed,
   remote operation is permitted and a course is selected.
-- **Remote start** sends the course from **Remote course** together with the start, like the app. While paused, it resumes.
+- **Remote start** sends the course from **Remote course** together with the start, like the app. While paused (from the washer), it resumes.
+- Stopping on the washer turns remote operation off; press the **遠隔** button again to use the remote buttons.
 - **Reserve** sends a finish-time reservation. The finish time must be at least the course's minimum time from now (10-minute steps)
   and within 24 hours. If the time of day has already passed, the next day is used.
 - If the washer refuses, the reason is shown and nothing is retried.
@@ -138,7 +140,8 @@ The service `panasonic_washer.fetch_model_profiles` fetches the model informatio
 - The door state freezes at "closed" while the washer is switched off; opening the door after a finished run is not visible.
 - Forced reads (`Refresh now`, end of a stage) often fail with HTTP 400 `L2E06-018-1306`; the integration then uses Panasonic's cached
   status. The official app sees the same.
-- Phase values 13 (reservation waiting), 20 (firmware update) and 28 (data download) are shown by name, but the state is `unknown`.
+- Phase values 20 (firmware update) and 28 (data download) are shown by name, but the state is `unknown`.
+- Pause and stop cannot be done remotely on NA-VX9800 (see [Remote control](#remote-control)).
 
 ## Documentation
 

@@ -162,7 +162,7 @@ PHASE_NAMES: dict[str, str] = {
     "0F": "rinse_correction",  # 修正すすぎ(2026-12-09 観測、すすぎの途中)
     "10": "defoaming",  # 泡消し攪拌(アプリ由来・未観測)
     "12": "filter_alarm",  # フィルタ報知(2026-12-15 観測、乾燥フィルターの目詰まり。運転終了後)
-    "13": "reservation_waiting",  # 予約待機(アプリ由来・未観測)
+    "13": "reservation_waiting",  # 予約待機(2026-12-17 観測)
     "14": "pre_cleaning",  # プレ洗浄・プレ乾燥(アプリ由来・未観測)
     "16": "jet_release",  # ⭐ ジェットほぐし(2026-04-27 新観測、脱水後の最終ほぐし)
     "18": "jet_drying",  # ジェット乾燥(Panasonic 拡張)
@@ -317,6 +317,8 @@ STATE_FLUFFY_KEEP = "fluffy_keep"
 # 運転終了後、乾燥フィルターの掃除を求めている(0x0121 = 0x12、2026-12-15 観測).
 # 2026-12-15 は約 2 時間後に 0x1C(停止)へ移った(何で抜けるかは未確認).
 STATE_FILTER_ALARM = "filter_alarm"
+# 予約の待ち(0x0121 = 0x13、0x0080 = 30. 2026-12-17 観測).
+STATE_RESERVED = "reserved"
 STATE_UNKNOWN = "unknown"
 
 # ─── 0.1.14 で足した EPC の値の名前(サーバーの device/info の表、2026-12-17) ───

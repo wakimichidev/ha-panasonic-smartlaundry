@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 (2026-12-17)
+
+- Remote control tested on NA-VX9800L: finish-time reservation, cancel reservation and start (with course) work; pause and stop are
+  refused by the washer (HTTP 400 `L3E11-018-1302`). On NA-VX9800 the pause and stop buttons are no longer created, and the ones made
+  by 0.3.0 are removed from the entity registry. Other models keep them (untested).
+- New state `reserved` (phase 0x13, reservation waiting), which was `unknown`.
+
 ## 0.3.0 (2026-12-17) — first public release
 
 - Model tables (readable and writable properties, value names, courses, remote courses and their minimum times) are built at

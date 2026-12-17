@@ -161,6 +161,14 @@ async def run_api():
         check('send_write 400 は理由つきで失敗・1 回だけ', 'L2E06-018-1306' in str(e) and len(cl._session.posts) == 1, str(e))
 asyncio.run(run_api())
 
+# ── 0.3.1: 実機で断られた操作は作らない ──
+_pf = __import__('importlib').import_module('pw.profile')
+_vx = _pf.ModelProfile.bundled('NA-VX9800')
+check('NA-VX9800 は一時停止・停止を作らない', not _pf.entity_supported(_vx, 'remote_pause') and not _pf.entity_supported(_vx, 'remote_stop'))
+check('NA-VX9800 はスタート・予約・キャンセルを作る', all(_pf.entity_supported(_vx, k) for k in ('remote_start', 'remote_reserve', 'remote_cancel_reservation')))
+_other = _pf.ModelProfile.bundled('NA-VX9800'); _other.com_id = 'NA-OTHER'
+check('ほかの機種は一時停止・停止を作る(未試験)', _pf.entity_supported(_other, 'remote_pause') and _pf.entity_supported(_other, 'remote_stop'))
+
 # ── button・select・time の読み込みと値 ──
 import types, enum
 def mod(name, **kw):
@@ -181,7 +189,7 @@ class _SE: pass
 class _TE: pass
 class _BE: pass
 mod('homeassistant.components.select', SelectEntity=_SE); mod('homeassistant.components.time', TimeEntity=_TE)
-mod('homeassistant.helpers.device_registry', DeviceInfo=dict); mod('homeassistant.helpers.entity_platform', AddEntitiesCallback=object)
+_er = mod('homeassistant.helpers.entity_registry', async_get=lambda h: None); mod('homeassistant.helpers', entity_registry=_er); mod('homeassistant.helpers.device_registry', DeviceInfo=dict); mod('homeassistant.helpers.entity_platform', AddEntitiesCallback=object)
 mod('homeassistant.helpers.restore_state', RestoreEntity=RE)
 sys.modules['homeassistant.helpers.update_coordinator'].CoordinatorEntity = CE
 mod('homeassistant.const', Platform=types.SimpleNamespace(SENSOR='sensor', BINARY_SENSOR='binary_sensor', BUTTON='button', SELECT='select', TIME='time'))
@@ -225,7 +233,7 @@ async def run_generic():
     await c.async_remote('pause')
     check('取り直しは機種の get の表で', c.client.keys == P.get_keys)
 asyncio.run(run_generic())
-check('VX9800 はエンティティを全部作る', all(profile_mod.entity_supported(P, k) for k in list(profile_mod.ENTITY_GET_EPCS) + list(profile_mod.ENTITY_SET_EPCS) + ['state', 'force_refresh']))
+check('VX9800 は一時停止・停止のほかエンティティを全部作る', all(profile_mod.entity_supported(P, k) for k in list(profile_mod.ENTITY_GET_EPCS) + list(profile_mod.ENTITY_SET_EPCS) + ['state', 'force_refresh'] if k not in ('remote_pause', 'remote_stop')))
 check('generic は読み取りは作り、遠隔操作は作らない', all(profile_mod.entity_supported(G, k) for k in profile_mod.ENTITY_GET_EPCS) and not any(profile_mod.entity_supported(G, k) for k in profile_mod.ENTITY_SET_EPCS))
 check('generic は select の選択肢なし', remote.remote_course_options(G) == {})
 # 合成: 縦型・乾燥なし・扉と予約の項目がない機種

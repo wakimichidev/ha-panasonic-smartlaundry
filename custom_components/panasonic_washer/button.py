@@ -7,6 +7,7 @@ from homeassistant.components.button import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -72,6 +73,18 @@ async def async_setup_entry(
         for desc in BUTTON_DESCRIPTIONS
         if entity_supported(coordinator.profile, desc.key)
     ]
+    # Remove buttons an earlier version created but this model does not get
+    # (e.g. pause/stop on NA-VX9800, 0.3.1), so they do not linger as orphans.
+    registry = er.async_get(hass)
+    appliance_id = entry.data[CONF_APPLIANCE_ID]
+    for desc in BUTTON_DESCRIPTIONS:
+        if entity_supported(coordinator.profile, desc.key):
+            continue
+        entity_id = registry.async_get_entity_id(
+            "button", DOMAIN, f"{appliance_id}_{desc.key}"
+        )
+        if entity_id:
+            registry.async_remove(entity_id)
     async_add_entities(entities)
 
 

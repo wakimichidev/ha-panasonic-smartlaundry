@@ -38,6 +38,7 @@
           "running": "Running",
           "fluffy_keep": "Fluffy keep",
           "filter_alarm": "Filter cleaning required",
+          "reserved": "Reserved",
           "unknown": "Unknown"
         }
       },

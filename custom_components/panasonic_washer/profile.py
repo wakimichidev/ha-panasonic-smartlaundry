@@ -298,8 +298,17 @@ ENTITY_SET_EPCS: dict[str, tuple[str, ...]] = {
 }
 
 
+# 実機で断られると分かった遠隔操作(機種 ID → エンティティの key). サーバーの表では書き込めるが、
+# 送ると HTTP 400 L3E11-018-1302 になる(2026-12-17、docs/device_spec.md 10.5). これらは作らない.
+REMOTE_REJECTED: dict[str, frozenset[str]] = {
+    "NA-VX9800": frozenset({"remote_pause", "remote_stop"}),
+}
+
+
 def entity_supported(profile: ModelProfile, key: str) -> bool:
     """この機種でエンティティを作るか."""
+    if key in REMOTE_REJECTED.get(profile.com_id, ()):
+        return False
     if key in ENTITY_SET_EPCS:
         return profile.can_write and all(
             profile.supports_set(e) for e in ENTITY_SET_EPCS[key]

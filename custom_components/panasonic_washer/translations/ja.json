@@ -38,6 +38,7 @@
           "running": "運転中",
           "fluffy_keep": "ふんわりキープ",
           "filter_alarm": "フィルター掃除のお知らせ",
+          "reserved": "予約中",
           "unknown": "不明"
         }
       },

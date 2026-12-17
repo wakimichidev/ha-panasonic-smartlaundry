@@ -46,6 +46,7 @@ from .const import (
     STATE_FLUFFY_KEEP,
     STATE_POWER_OFF,
     STATE_RUNNING,
+    STATE_RESERVED,
     STATE_UNKNOWN,
     VERIFICATION_MODE,
 )
@@ -70,7 +71,8 @@ def derive_state(epcs: dict[str, str]) -> str:
         - `0x0121 = 0x00` → コース選択完了、運転開始ボタン待ち
         - `0x0121 = 0x12` → 運転終了後のフィルタ報知(filter_alarm、2026-12-15 観測)
         - `0x0121 ∈ PHASES_RUNNING` → 通常運転中の各フェーズ(const.py)
-        - その他(0x13 予約待機中など未分類) → unknown
+        - `0x0121 = 0x13` → 予約の待ち(reserved、2026-12-17 観測)
+        - その他(未分類) → unknown
     - 上記いずれにも該当しない → unknown
     """
     phase = epcs.get("0121", "1C")
@@ -90,6 +92,8 @@ def derive_state(epcs: dict[str, str]) -> str:
             return STATE_COURSE_SELECTED
         if phase == "12":
             return STATE_FILTER_ALARM
+        if phase == "13":
+            return STATE_RESERVED
         if phase in PHASES_RUNNING:
             return STATE_RUNNING
         # display=30 だが phase が分類不能 → 観測外パターン
