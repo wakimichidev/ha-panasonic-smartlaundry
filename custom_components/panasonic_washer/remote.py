@@ -1,7 +1,7 @@
 """遠隔操作(書き込み)の要求の組み立てと、送る前の確認.
 
 出典は docs/device_spec.md 第 10 章(アプリ 2.12.00 の a7/a・x7/k・j6/g と、
-POST /laundry/command の応答). 実機で送ったことはまだない(0.2.0 時点).
+POST /laundry/command の応答). 実機(NA-VX9800L)での結果は 10.5.
 コース(遠隔で選べるか・指定できる時間・サブモード)と書き込める EPC は機種の表(profile.py)から引く.
 HA に依存しない純粋な関数だけを置き、scripts/tests から直接試験できるようにする.
 """
@@ -72,16 +72,25 @@ def course_cmds(
     return cmds
 
 
-def check_ready_to_start(epcs: dict[str, str]) -> None:
-    """スタート・予約の前の本体の状態の確認. だめなら RemoteOperationError."""
-    if epcs.get("0080") != "30":
-        raise RemoteOperationError("洗濯機の電源が入っていません")
-    if epcs.get("00B0") == "41":
-        raise RemoteOperationError("洗濯機の扉が開いています")
+def check_permitted(epcs: dict[str, str]) -> None:
+    """本体で遠隔操作が許可されているか."""
     if epcs.get("0100") != "01":
         raise RemoteOperationError(
             "遠隔操作が許可されていません(洗濯機で「遠隔操作」ボタンを押してください)"
         )
+
+
+def check_door(epcs: dict[str, str]) -> None:
+    if epcs.get("00B0") == "41":
+        raise RemoteOperationError("洗濯機の扉が開いています")
+
+
+def check_ready_to_start(epcs: dict[str, str]) -> None:
+    """スタート・予約の前の本体の状態の確認. だめなら RemoteOperationError."""
+    if epcs.get("0080") != "30":
+        raise RemoteOperationError("洗濯機の電源が入っていません")
+    check_door(epcs)
+    check_permitted(epcs)
     if epcs.get("0121") != "00":
         raise RemoteOperationError("コースを選んで待っている状態ではありません")
 
@@ -101,6 +110,8 @@ def build_resume(epcs: dict[str, str]) -> dict[str, str]:
     """一時停止(0x0121 = 0C)からの再開. アプリにはない操作で、00B2 = 41 だけを送る."""
     if epcs.get("0121") != "0C":
         raise RemoteOperationError("一時停止中ではありません")
+    check_door(epcs)
+    check_permitted(epcs)
     return {"00B2": OP_START}
 
 
@@ -120,8 +131,9 @@ def build_stop(epcs: dict[str, str]) -> dict[str, str]:
     return {"00B2": OP_STOP}
 
 
-def build_cancel_reservation() -> dict[str, str]:
+def build_cancel_reservation(epcs: dict[str, str]) -> dict[str, str]:
     """予約キャンセル(a7/a.g): 0090 = 42."""
+    check_permitted(epcs)
     return {"0090": RESERVATION_OFF}
 
 

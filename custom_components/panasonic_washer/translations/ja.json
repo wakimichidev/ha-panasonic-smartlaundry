@@ -19,7 +19,9 @@
     "error": {
       "auth_failed": "認証に失敗しました。code が expire したか、無効な値です。Authorize URL を再度開いて新しい code を取得してください。",
       "devices_failed": "機器一覧の取得に失敗しました。token は受理されましたが /user/devices 呼び出しが失敗しています。",
-      "invalid_input": "ブラウザの DevTools からコピーした authorization code を入力してください。"
+      "invalid_input": "ブラウザの DevTools からコピーした authorization code を入力してください。",
+      "cannot_connect": "認証サーバーと通信できませんでした。接続を確かめ、Authorize URL を開き直して、新しい code でやり直してください。",
+      "state_mismatch": "別のログインの URL です。いま表示されている Authorize URL を開いてログインし直し、新しい URL を貼り付けてください。"
     },
     "abort": {
       "no_devices": "CLUB Panasonic アカウントに洗濯機が登録されていません。",
@@ -133,22 +135,6 @@
     "time": {
       "reservation_finish": {
         "name": "予約の終了時刻"
-      }
-    }
-  },
-  "services": {
-    "fetch_model_profiles": {
-      "name": "機種情報を取る",
-      "description": "他の洗濯機の機種情報(device/info・laundry/command)を取って /config/panasonic_washer_profiles に書く(読み取りだけ)。",
-      "fields": {
-        "product_numbers": {
-          "name": "品番",
-          "description": "アプリの対応機種の一覧にある品番。"
-        },
-        "all_models": {
-          "name": "全機種",
-          "description": "一覧の機種ごとに品番を 1 つずつ取る。"
-        }
       }
     }
   }

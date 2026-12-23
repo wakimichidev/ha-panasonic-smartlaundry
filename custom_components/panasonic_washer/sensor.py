@@ -27,6 +27,7 @@ from .const import (
     DOMAIN,
     MANUFACTURER,
     PHASE_NAMES_JA,
+    PHASE_PAUSED,
 )
 from .coordinator import PanasonicWasherCoordinator
 from .profile import entity_supported
@@ -44,6 +45,8 @@ def _compute_remaining_predicted(data: dict[str, Any]) -> int | None:
     anchor_min = data.get("remaining_anchor_minutes")
     if anchor_at_str is None or anchor_min is None:
         return None
+    if data.get("phase_raw") == PHASE_PAUSED:
+        return anchor_min  # 一時停止中は減らない
     try:
         anchor_at = datetime.fromisoformat(anchor_at_str)
     except ValueError:

@@ -1,6 +1,7 @@
 """DataUpdateCoordinator for Panasonic SmartLaundry."""
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import datetime, time, timedelta, timezone
 from typing import Any
@@ -19,23 +20,25 @@ from .api import (
     PanasonicApiError,
     PanasonicAuthError,
     PanasonicLaundryClient,
+    PanasonicUnknownResultError,
+    has_state,
     parse_panasonic_text,
     parse_panasonic_time,
 )
 from .const import (
-    CONF_ACCESS_TOKEN,
-    CONF_APPLIANCE_ID,
-    CONF_REFRESH_TOKEN,
-    CONF_TOKEN_EXPIRES_AT,
     DOMAIN,
     ERROR_CODE_PREFIX,
     FLUFFY_KEEP_MAX_DURATION,
+    HIGH_PRECISION_MAX_POLLS,
     HIGH_PRECISION_THRESHOLD_MINUTES,
     PHASE_NAMES,
+    PHASE_PAUSED,
     PHASES_FILTER_ALARM,
     PHASES_FLUFFY_KEEP,
+    PHASES_NO_HIGH_PRECISION,
     PHASES_RUNNING,
     PREDICTION_TICK_INTERVAL,
+    REMOTE_RESEND_GUARD,
     SCAN_INTERVAL_COURSE_SELECTED,
     SCAN_INTERVAL_ERROR,
     SCAN_INTERVAL_HIGH_PRECISION,
@@ -227,12 +230,20 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # ふんわりキープ開始時刻を記録(API はサーバキャッシュを返すため、
         # 本体停止検知できない → 時間ベースのフォールバックで idle に戻す)
         self._fluffy_keep_started_at: datetime | None = None
+        # 本体停止・6 時間で打ち切ったら、0x0121 がふんわりキープ以外になるまで power_off のまま
+        self._fluffy_keep_ended: bool = False
         # remaining_predicted 用 anchor: 残り時間が変化した瞬間の(時刻, 値)を記録
         self._remaining_anchor_at: datetime | None = None
         self._remaining_anchor_minutes: int | None = None
         self._last_remaining_minutes: int | None = None
         # 高精度ポーリングモード(phase 終端窓のみ ON)
         self._high_precision_active: bool = False
+        # 強制取得を続けている間の(工程, 残り時間)と回数(上限 HIGH_PRECISION_MAX_POLLS)
+        self._hp_key: tuple[str | None, int | None] | None = None
+        self._hp_polls: int = 0
+        # 遠隔操作は 1 つずつ. スタート・予約の後しばらくは次を断る(二重の送信を防ぐ)
+        self._remote_lock = asyncio.Lock()
+        self._remote_guard_until: datetime | None = None
         # 次回の poll を強制 fresh にする一回限りのフラグ(button.force_refresh で立つ)
         self._force_next_fetch: bool = False
         # 遠隔操作: HA で選んだコース(None なら本体で選んであるコース)と予約の終了時刻
@@ -282,6 +293,8 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # FLUFFY_KEEP 含む非 RUNNING 状態は対象外(暴走バグ防止)
         if self.last_state != STATE_RUNNING:
             return
+        if not self._high_precision_allowed():
+            return
         # anchor 未確立 — 予測不能なので発火しない
         if (
             self._remaining_anchor_at is None
@@ -303,6 +316,14 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._high_precision_active = True
             self.update_interval = SCAN_INTERVAL_HIGH_PRECISION
             self.hass.async_create_task(self.async_request_refresh())
+
+    def _high_precision_allowed(self) -> bool:
+        """強制取得を続けてよい工程か、同じ値のままの回数が上限に達していないか."""
+        phase = self._hp_key[0] if self._hp_key else None
+        return (
+            phase not in PHASES_NO_HIGH_PRECISION
+            and self._hp_polls < HIGH_PRECISION_MAX_POLLS
+        )
 
     async def async_request_force_refresh(self) -> None:
         """User-triggered forced refresh: 次回 poll で必ず POST /device/control を使う.
@@ -330,21 +351,59 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def async_remote(self, action: str) -> None:
         """遠隔操作を 1 回送る. action: start / pause / stop / reserve / cancel_reservation.
 
-        送る前に本体の値を取り直して確かめ(強制取得が失敗したらサーバーの取り置き)、
-        だめなら送らずに HomeAssistantError. 送った後は失敗でも再試行せず、すぐ取り直す.
-        要求と応答は INFO で残す(書き込みの実例のキャプチャがまだないため).
+        送る前に本体の値を取り直して確かめ、だめなら送らずに HomeAssistantError.
+        スタート・再開・予約は、本体から直接読めたときだけ送る(サーバーの取り置きの値では送らない).
+        送った後は失敗でも再試行せず、すぐ取り直す. 要求と応答は INFO で残す.
         """
-        try:
-            epcs = await self.client.get_status_force_fresh(
-                self.appliance_id, self.profile.get_keys
-            )
-        except PanasonicAuthError as err:
-            raise ConfigEntryAuthFailed(str(err)) from err
-        except Exception as err:  # noqa: BLE001
-            raise HomeAssistantError(f"洗濯機の状態を読めませんでした: {err}") from err
+        if self._remote_lock.locked():
+            raise HomeAssistantError("遠隔操作を送信中です。終わるまで待ってください")
+        async with self._remote_lock:
+            await self._async_remote_locked(action)
+
+    def _auth_failed(self, err: Exception) -> HomeAssistantError:
+        """ボタンの処理の中では HA が再ログインを始めないので、ここで始める."""
+        self._entry.async_start_reauth(self.hass)
+        return HomeAssistantError(f"ログインが切れています。もう一度ログインしてください: {err}")
+
+    async def _async_remote_locked(self, action: str) -> None:
         if not self.profile.can_write:
             raise HomeAssistantError(
                 "この洗濯機の機種情報がないので、遠隔操作は送りません"
+            )
+        starts = action in ("start", "reserve")
+        if (
+            starts
+            and self._remote_guard_until is not None
+            and datetime.now(timezone.utc) < self._remote_guard_until
+        ):
+            raise HomeAssistantError(
+                "送ったばかりです。洗濯機の状態を確かめてから、もう一度押してください"
+            )
+        read = (
+            self.client.get_status_live if starts else self.client.get_status_force_fresh
+        )
+        try:
+            epcs = await read(self.appliance_id, self.profile.get_keys)
+        except PanasonicAuthError as err:
+            raise self._auth_failed(err) from err
+        except Exception as err:  # noqa: BLE001
+            raise HomeAssistantError(
+                f"洗濯機の状態を読めなかったので、送りませんでした: {err or type(err).__name__}"
+            ) from err
+
+        panel_course = epcs.get("00D0")
+        if (
+            starts
+            and epcs.get("0121") != PHASE_PAUSED
+            and self.remote_course is not None
+            and self._last_panel_course is not None
+            and panel_course != self._last_panel_course
+        ):
+            self.remote_course = None
+            self._last_panel_course = panel_course
+            self.async_update_listeners()
+            raise HomeAssistantError(
+                "洗濯機でコースが変わったので、送りませんでした。コースを確かめて、もう一度押してください"
             )
 
         now = dt_util.now()
@@ -362,7 +421,7 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             elif action == "stop":
                 cmds = remote.build_stop(epcs)
             elif action == "cancel_reservation":
-                cmds = remote.build_cancel_reservation()
+                cmds = remote.build_cancel_reservation(epcs)
             elif action == "reserve":
                 course = self.profile.remote_course(self.selected_remote_course(epcs))
                 if course is None:
@@ -381,7 +440,15 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             data = await self.client.send_write(self.appliance_id, request_cmds)
         except PanasonicAuthError as err:
-            raise ConfigEntryAuthFailed(str(err)) from err
+            raise self._auth_failed(err) from err
+        except PanasonicUnknownResultError as err:
+            _LOGGER.warning("remote %s: result unknown: %s", action, err)
+            self._guard_resend(starts)
+            self._force_next_fetch = True
+            await self.async_request_refresh()
+            raise HomeAssistantError(
+                "結果が分かりませんでした。もう一度押す前に、洗濯機の状態を確かめてください"
+            ) from err
         except PanasonicApiError as err:
             _LOGGER.warning("remote %s: rejected: %s", action, err)
             self._force_next_fetch = True
@@ -396,14 +463,21 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             remote.check_write_result(data)
         except remote.RemoteOperationError as err:
+            if results[0].get("cmd_result") is None:
+                self._guard_resend(starts)
             self._force_next_fetch = True
             await self.async_request_refresh()
             raise HomeAssistantError(str(err)) from err
 
-        if action in ("start", "reserve"):
+        self._guard_resend(starts)
+        if starts:
             self.remote_course = None  # 次の運転は改めて選ぶ(既定は本体のコース)
         self._force_next_fetch = True
         await self.async_request_refresh()
+
+    def _guard_resend(self, starts: bool) -> None:
+        if starts:
+            self._remote_guard_until = datetime.now(timezone.utc) + REMOTE_RESEND_GUARD
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch status, derive state, persist refreshed tokens.
@@ -433,6 +507,11 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.update_interval = SCAN_INTERVAL_ERROR
             raise UpdateFailed(f"Unexpected error: {err}") from err
 
+        if not has_state(epcs):
+            # 欠けた応答を「電源オフ」と取り違えない
+            self.update_interval = SCAN_INTERVAL_ERROR
+            raise UpdateFailed("incomplete status (0080/0121 missing)")
+
         raw_state = derive_state(epcs)
         # HA で選んだ遠隔操作のコースは、本体がコース選択中でなくなったときと、
         # 本体のパネルでコースが変わったときに捨てる(古い選択で運転しないため)
@@ -449,7 +528,9 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # - VERIFICATION_MODE=True: 毎ポーリング(検証用、運転中/待機中の API 応答パターン記録)
         # - VERIFICATION_MODE=False: ふんわりキープ判定時のみ(通常運用、API 負担最小)
         appliance_alive: bool | None = None
-        do_alive_check = VERIFICATION_MODE or raw_state == STATE_FLUFFY_KEEP
+        do_alive_check = VERIFICATION_MODE or (
+            raw_state == STATE_FLUFFY_KEEP and not self._fluffy_keep_ended
+        )
         if do_alive_check:
             try:
                 appliance_alive = await self.client.is_appliance_alive(
@@ -461,7 +542,9 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         # ふんわりキープ判定 + タイムアウト処理
         fluffy_started_at: datetime | None = None
-        if raw_state == STATE_FLUFFY_KEEP:
+        if raw_state == STATE_FLUFFY_KEEP and self._fluffy_keep_ended:
+            state = STATE_POWER_OFF
+        elif raw_state == STATE_FLUFFY_KEEP:
             if self._fluffy_keep_started_at is None:
                 self._fluffy_keep_started_at = now
             fluffy_started_at = self._fluffy_keep_started_at
@@ -470,11 +553,13 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if appliance_alive is False:
                 # 本体完全停止 (POST /device/control が 400) → power_off 扱い
                 state = STATE_POWER_OFF
+                self._fluffy_keep_ended = True
                 self._fluffy_keep_started_at = None
                 fluffy_started_at = None
             elif elapsed > FLUFFY_KEEP_MAX_DURATION:
                 # 6h タイムアウト保険 (alive check が None=失敗 だった場合の fallback)
                 state = STATE_POWER_OFF
+                self._fluffy_keep_ended = True
                 self._fluffy_keep_started_at = None
                 fluffy_started_at = None
             else:
@@ -483,6 +568,7 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         else:
             # ふんわりキープから抜けた → リセット
             self._fluffy_keep_started_at = None
+            self._fluffy_keep_ended = False
             state = raw_state
 
         # ─── 検証用 debug ログ(VERIFICATION_MODE 時のみ詳細出力) ──────────────
@@ -513,6 +599,10 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         # 残り時間 anchor 更新(remaining_predicted 用、現フェーズ残り = 0x0124 を基準)
         new_phase_remaining = parse_panasonic_time(epcs.get("0124", ""))
+        phase = epcs.get("0121")
+        if phase == PHASE_PAUSED and new_phase_remaining is not None:
+            # 一時停止中は残り時間が減らない. 再開したときに今の値から数えられるよう、基準を進めておく
+            self._remaining_anchor_at = now
         if new_phase_remaining != self._last_remaining_minutes:
             if new_phase_remaining is not None:
                 self._remaining_anchor_at = now
@@ -521,6 +611,12 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._remaining_anchor_at = None
                 self._remaining_anchor_minutes = None
             self._last_remaining_minutes = new_phase_remaining
+
+        hp_key = (phase, new_phase_remaining)
+        if hp_key != self._hp_key:
+            self._hp_key, self._hp_polls = hp_key, 0
+        elif use_force_fresh and self._high_precision_active:
+            self._hp_polls += 1
 
         # 状態に応じてポーリング間隔を切替 + 高精度モード判定
         in_polling_active = state in (STATE_RUNNING, STATE_FLUFFY_KEEP)
@@ -531,6 +627,7 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             state == STATE_RUNNING
             and new_phase_remaining is not None
             and new_phase_remaining <= HIGH_PRECISION_THRESHOLD_MINUTES
+            and self._high_precision_allowed()
         )
         if hp_eligible:
             self.update_interval = SCAN_INTERVAL_HIGH_PRECISION
@@ -546,12 +643,9 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         self.last_state = state
 
-        # token が refresh されていたら config entry に永続化
-        await self._maybe_persist_tokens()
-
         # 運転コース (0x00D0) と、コースの種類に応じた全体の残り時間の EPC
         try:
-            course_id: int | None = int(epcs.get("00D0", ""), 16)
+            course_id: int | None = int(epcs.get("00D0") or "", 16)
         except ValueError:
             course_id = None
         remaining_epc = self.profile.remaining_epc(course_id)
@@ -637,20 +731,3 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "appliance_alive": appliance_alive,
             "last_polled_at": now,
         }
-
-    async def _maybe_persist_tokens(self) -> None:
-        """access_token / refresh_token が更新されていたら config entry を更新."""
-        current_at = self._entry.data.get(CONF_ACCESS_TOKEN)
-        current_rt = self._entry.data.get(CONF_REFRESH_TOKEN)
-        client_at = self.client.access_token
-        client_rt = self.client.refresh_token
-        if current_at == client_at and current_rt == client_rt:
-            return
-        new_data = {
-            **self._entry.data,
-            CONF_ACCESS_TOKEN: client_at,
-            CONF_REFRESH_TOKEN: client_rt,
-            CONF_TOKEN_EXPIRES_AT: self.client.token_expires_at.isoformat(),
-        }
-        self.hass.config_entries.async_update_entry(self._entry, data=new_data)
-        _LOGGER.debug("Tokens persisted to config entry")

@@ -11,6 +11,7 @@ import hashlib
 import logging
 import re
 import secrets
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import unquote, urlencode
@@ -73,12 +74,50 @@ def extract_authorization_code(text: str) -> str:
     return text
 
 
+def extract_state(text: str) -> str | None:
+    """貼り付けられた callback の URL の state. code だけのときや、code のない URL は None."""
+    if not re.search(r"[?&]code=", text or ""):
+        return None
+    m = re.search(r"[?&]state=([^&\s'\"]+)", text or "")
+    return unquote(m.group(1)) if m else None
+
+
+# 本体から直接読むときの試行の回数と間隔
+LIVE_READ_ATTEMPTS = 3
+LIVE_READ_DELAY_SEC = 2
+
+
+def has_state(epcs: dict[str, str]) -> bool:
+    """状態の判定に要る値(0x0080・0x0121)がそろっているか. 全 60 機種の get の表にある."""
+    return bool(epcs.get("0080") and epcs.get("0121"))
+
+
 class PanasonicAuthError(Exception):
     """Authentication failed (token expired, refresh failed, etc.)."""
 
 
 class PanasonicApiError(Exception):
     """Generic API error."""
+
+
+class PanasonicUnknownResultError(PanasonicApiError):
+    """書き込みを送ったが、洗濯機に届いたかどうかが分からない(時間切れ・切断・5xx・読めない応答)."""
+
+
+def _params_to_value(item: dict[str, Any]) -> str | None:
+    """{"id", "params": [{"value"}]} の値. ない・null なら None."""
+    params = item.get("params") or []
+    if params and isinstance(params[0], dict):
+        return params[0].get("value")
+    return None
+
+
+def _is_invalid_grant(body: str) -> bool:
+    try:
+        data = json.loads(body)
+    except ValueError:
+        return False
+    return isinstance(data, dict) and data.get("error") == "invalid_grant"
 
 
 # ─── Time format helpers ──────────────────────────────────────────
@@ -142,6 +181,10 @@ class PanasonicLaundryClient:
         self._token_expires_at = token_expires_at or (
             datetime.now(timezone.utc) + timedelta(hours=23)
         )
+        # 更新トークンは 1 回しか使えない(更新のたびに替わる)ので、更新は 1 つずつ行う
+        self._refresh_lock = asyncio.Lock()
+        # 更新した直後に呼ぶ(設定への保存用). 後の要求が失敗しても新しいトークンを失わないため
+        self.on_tokens_updated: Callable[[], None] | None = None
 
     @property
     def access_token(self) -> str:
@@ -183,13 +226,24 @@ class PanasonicLaundryClient:
 
     async def ensure_valid_token(self) -> None:
         """access_token が expire 前なら何もしない、近ければ refresh."""
-        now = datetime.now(timezone.utc)
-        if now + TOKEN_REFRESH_BUFFER < self._token_expires_at:
+        if self._token_is_fresh():
             return
-        await self._refresh_access_token()
+        async with self._refresh_lock:
+            # Another request may have refreshed while we waited.
+            if not self._token_is_fresh():
+                await self._refresh_access_token()
+
+    def _token_is_fresh(self) -> bool:
+        return datetime.now(timezone.utc) + TOKEN_REFRESH_BUFFER < self._token_expires_at
+
+    async def _refresh_after_401(self, rejected_token: str) -> None:
+        """401 の後の更新. 断られたトークンが既に替わっていれば何もしない."""
+        async with self._refresh_lock:
+            if self._access_token == rejected_token:
+                await self._refresh_access_token()
 
     async def _refresh_access_token(self) -> None:
-        """refresh_token で access_token を更新."""
+        """refresh_token で access_token を更新(_refresh_lock を取ってから呼ぶ)."""
         payload = {
             "client_id": CLIENT_ID,
             "grant_type": "refresh_token",
@@ -206,7 +260,7 @@ class PanasonicLaundryClient:
                 _LOGGER.warning(
                     "Token refresh failed: %s %s", resp.status, body[:200]
                 )
-                if resp.status in (401, 403):
+                if resp.status in (401, 403) or _is_invalid_grant(body):
                     raise PanasonicAuthError(
                         "Refresh token invalidated, re-auth required"
                     )
@@ -221,6 +275,8 @@ class PanasonicLaundryClient:
         self._token_expires_at = datetime.now(timezone.utc) + timedelta(
             seconds=expires_in
         )
+        if self.on_tokens_updated is not None:
+            self.on_tokens_updated()
         _LOGGER.debug(
             "Token refreshed, expires_at=%s", self._token_expires_at.isoformat()
         )
@@ -249,49 +305,38 @@ class PanasonicLaundryClient:
     async def _api_get(
         self, path: str, extra_headers: dict[str, str] | None = None
     ) -> dict[str, Any]:
-        await self.ensure_valid_token()
-        url = f"{API_BASE}{path}"
-        headers = self._headers()
-        if extra_headers:
-            headers.update(extra_headers)
-        async with self._session.get(
-            url, headers=headers, timeout=aiohttp.ClientTimeout(total=30)
-        ) as resp:
-            if resp.status == 401:
-                # 万一のため一度 refresh して再試行
-                await self._refresh_access_token()
-                headers = self._headers()
-                if extra_headers:
-                    headers.update(extra_headers)
-                async with self._session.get(
-                    url,
-                    headers=headers,
-                    timeout=aiohttp.ClientTimeout(total=30),
-                ) as resp2:
-                    resp2.raise_for_status()
-                    return await resp2.json()
-            resp.raise_for_status()
-            return await resp.json()
+        def send() -> Any:
+            return self._session.get(
+                f"{API_BASE}{path}",
+                headers={**self._headers(), **(extra_headers or {})},
+                timeout=aiohttp.ClientTimeout(total=30),
+            )
+
+        return await self._api_request(send)
 
     async def _api_post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
+        def send() -> Any:
+            return self._session.post(
+                f"{API_BASE}{path}",
+                json=body,
+                headers=self._headers(),
+                timeout=aiohttp.ClientTimeout(total=30),
+            )
+
+        return await self._api_request(send)
+
+    async def _api_request(self, send: Callable[[], Any]) -> dict[str, Any]:
+        """要求を送る. 401 のときだけ token を更新して 1 回やり直し、なお 401 なら認証の失敗."""
         await self.ensure_valid_token()
-        url = f"{API_BASE}{path}"
-        async with self._session.post(
-            url,
-            json=body,
-            headers=self._headers(),
-            timeout=aiohttp.ClientTimeout(total=30),
-        ) as resp:
+        token = self._access_token
+        async with send() as resp:
+            if resp.status != 401:
+                resp.raise_for_status()
+                return await resp.json()
+        await self._refresh_after_401(token)
+        async with send() as resp:
             if resp.status == 401:
-                await self._refresh_access_token()
-                async with self._session.post(
-                    url,
-                    json=body,
-                    headers=self._headers(),
-                    timeout=aiohttp.ClientTimeout(total=30),
-                ) as resp2:
-                    resp2.raise_for_status()
-                    return await resp2.json()
+                raise PanasonicAuthError("HTTP 401 after token refresh")
             resp.raise_for_status()
             return await resp.json()
 
@@ -346,11 +391,57 @@ class PanasonicLaundryClient:
         )
         epcs: dict[str, str] = {}
         for s in data.get("status", []):
-            cid = s.get("id")
-            params = s.get("params") or []
-            if cid and params:
-                epcs[cid] = params[0].get("value", "")
+            value = _params_to_value(s)
+            if s.get("id") and value is not None:
+                epcs[s["id"]] = value
         return epcs
+
+    async def _read_live(
+        self, appliance_id: str, keys: list[str] | None
+    ) -> dict[str, str]:
+        """本体に 1 回問い合わせる. 断られた・状態の値が欠けた応答は PanasonicApiError."""
+        body = {
+            "requests": [
+                {
+                    "appliance_id": appliance_id,
+                    "cmd_type": "03",
+                    "cmds": [{"id": k, "params": []} for k in (keys or EPC_GET_KEYS)],
+                    "protocol": "echonetlite",
+                    "seq_no": 1,
+                }
+            ]
+        }
+        try:
+            data = await self._api_post("/device/control", body)
+        except aiohttp.ClientResponseError as err:
+            if err.status == 400:
+                raise PanasonicApiError("live read failed: HTTP 400") from err
+            raise
+        epcs: dict[str, str] = {}
+        for r in data.get("results") or []:
+            for c in r.get("cmds") or []:
+                value = _params_to_value(c)
+                if c.get("id") and value is not None:
+                    epcs[c["id"]] = value
+        if not has_state(epcs):
+            raise PanasonicApiError("live read failed: incomplete answer")
+        return epcs
+
+    async def get_status_live(
+        self, appliance_id: str, keys: list[str] | None = None
+    ) -> dict[str, str]:
+        """本体から今の値を読む(遠隔操作の前の確認用). 取り置きの値には切り替えない.
+
+        一時的な失敗が多いので 3 回まで試し、だめなら PanasonicApiError.
+        """
+        for attempt in range(LIVE_READ_ATTEMPTS):
+            if attempt:
+                await asyncio.sleep(LIVE_READ_DELAY_SEC)
+            try:
+                return await self._read_live(appliance_id, keys)
+            except PanasonicApiError as err:
+                last = err
+        raise last
 
     async def get_status_force_fresh(
         self, appliance_id: str, keys: list[str] | None = None
@@ -381,35 +472,11 @@ class PanasonicLaundryClient:
             ValueError: response が予期せぬ形式の場合
             その他の 400 以外のネットワークエラー
         """
-        body = {
-            "requests": [
-                {
-                    "appliance_id": appliance_id,
-                    "cmd_type": "03",
-                    "cmds": [{"id": k, "params": []} for k in (keys or EPC_GET_KEYS)],
-                    "protocol": "echonetlite",
-                    "seq_no": 1,
-                }
-            ]
-        }
         try:
-            data = await self._api_post("/device/control", body)
-        except aiohttp.ClientResponseError as err:
-            if err.status == 400:
-                _LOGGER.info(
-                    "force fresh: transient cloud->appliance RPC failure "
-                    "(HTTP 400 L2E06-018-1306), falling back to cached GET /device/status"
-                )
-                return await self.get_status(appliance_id)
-            raise
-        epcs: dict[str, str] = {}
-        for r in data.get("results", []):
-            for c in r.get("cmds", []):
-                cid = c.get("id")
-                params = c.get("params") or []
-                if cid and params and isinstance(params[0], dict):
-                    epcs[cid] = params[0].get("value", "")
-        return epcs
+            return await self._read_live(appliance_id, keys)
+        except PanasonicApiError as err:
+            _LOGGER.info("%s, falling back to cached GET /device/status", err)
+            return await self.get_status(appliance_id)
 
     async def is_appliance_alive(self, appliance_id: str) -> bool:
         """本体が稼働中かを判定 (POST /device/control cmd_type=03 で疎通確認).
@@ -473,11 +540,13 @@ class PanasonicLaundryClient:
     ) -> dict[str, Any]:
         """書き込み(遠隔操作)を送る. POST /device/control、cmd_type = "02".
 
-        形はアプリの a7/a・x7/k と同じ(docs/device_spec.md 第 10 章). 実機で送った例はまだない.
+        形はアプリの a7/a・x7/k と同じ(docs/device_spec.md 第 10 章). 実機の結果は 10.5.
         get_status_force_fresh と違い、HTTP 400(L2E06-018-1306 など)でも取り置きの値に
         切り替えず、失敗として PanasonicApiError を上げる(成功と取り違えないため). 再試行もしない.
 
         cmds: [{"id": "00B2", "params": [{"value": "41"}]}] の形.
+        送った後に時間切れ・切断・5xx・読めない応答になったら PanasonicUnknownResultError.
+
         Returns: 応答の JSON(results[0] の cmd_result・status_code は呼び出し側で確かめる).
         """
         body = {
@@ -491,29 +560,52 @@ class PanasonicLaundryClient:
                 }
             ]
         }
-        await self.ensure_valid_token()
+        try:
+            await self.ensure_valid_token()
+        except (TimeoutError, aiohttp.ClientError) as err:
+            raise PanasonicApiError(f"write not sent: {type(err).__name__}") from err
         url = f"{API_BASE}/device/control"
         for attempt in range(2):  # 401 のときだけ token を更新して 1 回やり直す
-            async with self._session.post(
-                url,
-                json=body,
-                headers=self._headers(),
-                timeout=aiohttp.ClientTimeout(total=30),
-            ) as resp:
-                if resp.status == 401 and attempt == 0:
-                    await self._refresh_access_token()
-                    continue
-                if resp.status >= 400:
-                    # 断られた理由(code・message)を残す. 一時的な通信エラーか、形の誤りかを見分けるため.
-                    text = await resp.text()
-                    try:
-                        err_body = json.loads(text)
-                        detail = f"{err_body.get('code')} {err_body.get('message')}"
-                    except ValueError:
-                        detail = text[:200]
-                    raise PanasonicApiError(f"write rejected: HTTP {resp.status} {detail}")
-                return await resp.json()
-        raise PanasonicApiError("write rejected: HTTP 401 after token refresh")
+            token = self._access_token
+            try:
+                async with self._session.post(
+                    url,
+                    json=body,
+                    headers=self._headers(),
+                    timeout=aiohttp.ClientTimeout(total=30),
+                ) as resp:
+                    status, text = resp.status, await resp.text()
+            except (TimeoutError, aiohttp.ClientError, UnicodeDecodeError) as err:
+                raise PanasonicUnknownResultError(
+                    f"no usable answer: {type(err).__name__}"
+                ) from err
+            if status == 401 and attempt == 0:
+                try:
+                    await self._refresh_after_401(token)
+                except (TimeoutError, aiohttp.ClientError) as err:
+                    raise PanasonicApiError(
+                        f"write not sent: {type(err).__name__}"
+                    ) from err
+                continue
+            try:
+                data = json.loads(text)
+            except ValueError:
+                data = None
+            if status == 401:
+                raise PanasonicAuthError("HTTP 401 after token refresh")
+            if status >= 400:
+                # 断られた理由(code・message)を残す. 一時的な通信エラーか、形の誤りかを見分けるため.
+                detail = (
+                    f"{data.get('code')} {data.get('message')}"
+                    if isinstance(data, dict)
+                    else text[:200]
+                )
+                error = PanasonicUnknownResultError if status >= 500 else PanasonicApiError
+                raise error(f"write rejected: HTTP {status} {detail}")
+            if not isinstance(data, dict):
+                raise PanasonicUnknownResultError("answer is not a JSON object")
+            return data
+        raise AssertionError("unreachable")
 
     async def get_user_info(self) -> dict[str, Any]:
         """ユーザー情報 + メッセージ一覧 (アプリホーム画面情報)."""

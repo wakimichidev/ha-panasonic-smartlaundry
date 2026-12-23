@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PKG = ROOT / "custom_components" / "panasonic_washer"
-TESTS = ["test_profile.py", "test_remote.py", "test_services.py", "test_all_models.py"]
+TESTS = ["test_profile.py", "test_remote.py", "test_auth_code.py", "test_all_models.py"]
 
 failed = []
 for name in TESTS:

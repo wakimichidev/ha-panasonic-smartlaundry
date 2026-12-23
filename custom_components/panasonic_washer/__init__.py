@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers.storage import Store
 
@@ -22,7 +23,6 @@ from .const import (
 )
 from .coordinator import PanasonicWasherCoordinator
 from .profile import ModelProfile
-from .services import async_register_services
 
 PROFILE_STORE_VERSION = 1
 
@@ -55,6 +55,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         token_expires_at=expires_at,
     )
 
+    @callback
+    def _save_tokens() -> None:
+        """更新したトークンをすぐ設定に残す(次の要求が失敗しても失わないため)."""
+        hass.config_entries.async_update_entry(
+            entry,
+            data={
+                **entry.data,
+                CONF_ACCESS_TOKEN: client.access_token,
+                CONF_REFRESH_TOKEN: client.refresh_token,
+                CONF_TOKEN_EXPIRES_AT: client.token_expires_at.isoformat(),
+            },
+        )
+
+    client.on_tokens_updated = _save_tokens
+
     profile = await _async_load_profile(hass, entry, client)
     _LOGGER.info(
         "model profile: %s / %s (source=%s, get=%d, set=%d, courses=%d)",
@@ -78,7 +93,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    async_register_services(hass)
     return True
 
 
@@ -88,6 +102,15 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if unloaded:
         hass.data[DOMAIN].pop(entry.entry_id, None)
     return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """統合を削除したとき、保存した機種の表も消す."""
+    await _profile_store(hass, entry).async_remove()
+
+
+def _profile_store(hass: HomeAssistant, entry: ConfigEntry) -> Store:
+    return Store(hass, PROFILE_STORE_VERSION, f"{DOMAIN}.profile.{entry.entry_id}")
 
 
 async def _async_load_profile(
@@ -100,7 +123,7 @@ async def _async_load_profile(
     """
     product_number = entry.data.get(CONF_PRODUCT_CODE) or ""
     com_id = entry.data.get(CONF_COM_ID) or ""
-    store: Store = Store(hass, PROFILE_STORE_VERSION, f"{DOMAIN}.profile.{entry.entry_id}")
+    store = _profile_store(hass, entry)
 
     if product_number and com_id:
         try:
@@ -119,7 +142,10 @@ async def _async_load_profile(
                         product_number, com_id, course_values
                     )
                 except Exception as err:  # noqa: BLE001
-                    _LOGGER.warning("laundry/command failed, courses from device/info only: %s", err)
+                    _LOGGER.warning("laundry/command failed: %s %s", type(err).__name__, err)
+                if not (command or {}).get("cmd_infos"):
+                    # 欠けた表で、使える表を上書きしない
+                    command = await _async_fallback_command(hass, store, com_id)
             profile = ModelProfile.from_server(dev, command, "server")
             await store.async_save(profile.raw)
             return profile
@@ -142,3 +168,18 @@ async def _async_load_profile(
         com_id,
     )
     return ModelProfile.generic(product_number, com_id)
+
+
+async def _async_fallback_command(
+    hass: HomeAssistant, store: Store, com_id: str
+) -> dict[str, Any] | None:
+    """/laundry/command が取れないときのコースの情報. 前回保存 → 同梱 → なし(遠隔のコースなし)."""
+    try:
+        stored = await store.async_load()
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.warning("stored profile unreadable: %s", err)
+        stored = None
+    if stored and (stored.get("laundry_command") or {}).get("cmd_infos"):
+        return stored["laundry_command"]
+    bundled = await hass.async_add_executor_job(ModelProfile.bundled, com_id)
+    return bundled.raw.get("laundry_command") if bundled is not None else None

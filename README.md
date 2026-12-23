@@ -51,7 +51,7 @@ an issue with your product number.
 
 Copy `custom_components/panasonic_washer/` into your Home Assistant `config/custom_components/` directory and restart.
 
-Requires Home Assistant 2024.4 or newer.
+Requires Home Assistant 2024.4 or newer. Tested on 2026.12.2 and 2026.12.3.
 
 ## Setup (login)
 
@@ -117,7 +117,10 @@ A dashboard card example (needs [button-card](https://github.com/custom-cards/bu
 - Stopping on the washer turns remote operation off; press the **遠隔** button again to use the remote buttons.
 - **Reserve** sends a finish-time reservation. The finish time must be at least the course's minimum time from now (10-minute steps)
   and within 24 hours. If the time of day has already passed, the next day is used.
-- If the washer refuses, the reason is shown and nothing is retried.
+- Start, resume and Reserve are sent only when the washer itself could be read (three attempts). If it could not, nothing is sent and
+  the reason is shown; press the button again.
+- If the washer refuses, the reason is shown and nothing is retried. If the connection breaks after sending, the result is reported as
+  unknown: check the washer before pressing again. Start and Reserve are blocked for 15 seconds after one was sent.
 - Keep the course in **Remote course** the same as the one selected on the washer; starting with a different course has not been
   tested.
 - Remote courses and settable times come from Panasonic's course information, which is only returned for **your registered product
@@ -129,9 +132,6 @@ At start-up the integration fetches your model's information (`device/info`) and
 Panasonic and stores it in Home Assistant (`.storage/panasonic_washer.profile.<entry_id>`). If that fails it uses the stored copy, then
 the bundled NA-VX9800 table, then a minimal common table (remote control disabled). The display names are the integration's own
 Japanese names where your model's server name means the same as on NA-VX9800, and your model's server name otherwise.
-
-The service `panasonic_washer.fetch_model_profiles` fetches the model information of other models from the list into
-`/config/panasonic_washer_profiles/` (read only, two seconds apart). It is a tool for development; you do not need it for normal use.
 
 ## Limitations
 

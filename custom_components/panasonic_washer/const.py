@@ -39,6 +39,13 @@ SCAN_INTERVAL_ERROR = timedelta(minutes=3)
 # 2026-04-27 観測:本家アプリの手動更新ボタンは POST /device/control で 50 EPC 一括取得.
 HIGH_PRECISION_THRESHOLD_MINUTES = 2  # 現フェーズ残り <= 2 分で HP モード突入
 SCAN_INTERVAL_HIGH_PRECISION = timedelta(seconds=30)
+# 同じ工程・同じ残り時間のまま強制取得を続ける上限(30 秒間隔で 10 分). 値が動かないときに問い合わせ続けないため
+HIGH_PRECISION_MAX_POLLS = 20
+# 残り時間が減らない、または常に 0 の値(0A 槽クリーン待機・0B 槽クリーン・0C 一時停止)では強制取得をしない
+PHASES_NO_HIGH_PRECISION: frozenset[str] = frozenset({"0A", "0B", "0C"})
+PHASE_PAUSED = "0C"
+# スタート・予約を送った後、本体の状態に出るまで次の送信を断る時間
+REMOTE_RESEND_GUARD = timedelta(seconds=15)
 
 # クライアント側補間 tick(remaining_predicted sensor 用)
 PREDICTION_TICK_INTERVAL = timedelta(minutes=1)

@@ -36,10 +36,10 @@ try:
     remote.build_start(C(0x81), READY, P); check('start 選べないコース', False)
 except remote.RemoteOperationError as e:
     check('start 選べないコース', True, str(e))
-check('resume', remote.build_resume({'0121': '0C'}) == {'00B2': '41'})
+check('resume', remote.build_resume({'0121': '0C', '0100': '01'}) == {'00B2': '41'})
 check('pause', remote.build_pause({'0080': '30', '0121': '05'}) == {'00B2': '42'})
 check('stop', remote.build_stop({'0080': '30'}) == {'00B2': '43'})
-check('cancel', remote.build_cancel_reservation() == {'0090': '42'})
+check('cancel', remote.build_cancel_reservation({'0100': '01'}) == {'0090': '42'})
 now = datetime(2026, 12, 17, 18, 3, 25, tzinfo=JST)
 check('earliest おまかせ 420 分 → 10 分切り上げ', remote.earliest_finish(C(0x21), now) == datetime(2026, 12, 18, 1, 10, tzinfo=JST))
 fin = datetime(2026, 12, 18, 7, 0, tzinfo=JST)
@@ -64,11 +64,13 @@ check('選択肢 28', len(remote.remote_course_options(P)) == 28 and remote.remo
 # ── coordinator.async_remote(偽の API) ──
 class ApiErr(Exception): pass
 coord.PanasonicApiError = ApiErr
+coord.PanasonicUnknownResultError = type('UnknownErr', (Exception,), {})
 class Fake:
     access_token = refresh_token = None; token_expires_at = None
     def __init__(self, epcs, resp=None, err=None): self.epcs = epcs; self.resp = resp; self.err = err; self.sent = []; self.fresh = 0
     async def get_status(self, a): return self.epcs
     async def get_status_force_fresh(self, a, keys=None): self.fresh += 1; self.keys = keys; return self.epcs
+    async def get_status_live(self, a, keys=None): return await self.get_status_force_fresh(a, keys)
     async def send_write(self, a, cmds):
         self.sent.append(cmds)
         if self.err: raise self.err
@@ -116,7 +118,7 @@ async def run():
         await c.async_remote('start'); check('coord 本体が選べないコースならコースを選べと言う', False)
     except HAErr as e:
         check('coord 本体が選べないコース', 'コースを選んで' in str(e) and c.client.sent == [], str(e))
-    c = make({'0080': '30', '0121': '05'}, resp=OK)
+    c = make({'0080': '30', '0121': '05', '0100': '01'}, resp=OK)
     await c.async_remote('pause'); await c.async_remote('stop'); await c.async_remote('cancel_reservation')
     check('coord pause/stop/cancel', [x[0] for x in c.client.sent] == [{'id': '00B2', 'params': [{'value': '42'}]}, {'id': '00B2', 'params': [{'value': '43'}]}, {'id': '0090', 'params': [{'value': '42'}]}])
     # 古い HA の選択を捨てる
@@ -289,7 +291,7 @@ async def run_load():
     prof = await init._async_load_profile(Hass(), E('NA-ZZ1', 'NA-ZZ', 'e3'), Cl(fail=True))
     check('起動: 同梱もなければ generic', prof.source == 'generic' and not prof.can_write)
     prof = await init._async_load_profile(Hass(), E('NA-VX9800L-W', 'NA-VX9800', 'e4'), Cl(cmd_fail=True))
-    check('起動: laundry/command だけ失敗ならコース名は残り、遠隔のコースはなし', prof.source == 'server' and prof.course_name(0x21) == '洗濯〜乾燥 おまかせ' and prof.remote_courses() == [])
+    check('起動: laundry/command だけ失敗なら同梱のコースを使う', prof.source == 'server' and len(prof.remote_courses()) == 28)
 asyncio.run(run_load())
 print('FAILED', fails) if fails else print('ALL OK')
 sys.exit(1 if fails else 0)
