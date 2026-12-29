@@ -4,7 +4,7 @@
 
 [![Validate](https://github.com/wakimichidev/ha-panasonic-smartlaundry/actions/workflows/validate.yml/badge.svg)](https://github.com/wakimichidev/ha-panasonic-smartlaundry/actions/workflows/validate.yml)
 [![Tests](https://github.com/wakimichidev/ha-panasonic-smartlaundry/actions/workflows/tests.yml/badge.svg)](https://github.com/wakimichidev/ha-panasonic-smartlaundry/actions/workflows/tests.yml)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 アプリ「**スマホで洗濯**」に登録した Panasonic の洗濯機・洗濯乾燥機を、[Home Assistant](https://www.home-assistant.io/) に取り込む
@@ -39,11 +39,13 @@
 
 ## 入れ方
 
-### HACS(カスタムリポジトリ)
+### HACS
 
-1. HACS → 右上の ⋮ → **カスタムリポジトリ**
-2. `https://github.com/wakimichidev/ha-panasonic-smartlaundry` を種類 **統合(Integration)** で追加
-3. **Panasonic SmartLaundry (スマホで洗濯)** をインストールして、Home Assistant を再起動
+1. HACS を開き、**Panasonic SmartLaundry (スマホで洗濯)** を検索
+2. ダウンロードして、Home Assistant を再起動
+
+検索で出てこないときは、HACS → 右上の ⋮ → **カスタムリポジトリ** で `https://github.com/wakimichidev/ha-panasonic-smartlaundry` を
+種類 **統合(Integration)** として追加してから、ダウンロードします。
 
 ### 手で入れる
 

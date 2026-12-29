@@ -4,7 +4,7 @@
 
 [![Validate](https://github.com/wakimichidev/ha-panasonic-smartlaundry/actions/workflows/validate.yml/badge.svg)](https://github.com/wakimichidev/ha-panasonic-smartlaundry/actions/workflows/validate.yml)
 [![Tests](https://github.com/wakimichidev/ha-panasonic-smartlaundry/actions/workflows/tests.yml/badge.svg)](https://github.com/wakimichidev/ha-panasonic-smartlaundry/actions/workflows/tests.yml)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 An **unofficial** [Home Assistant](https://www.home-assistant.io/) custom integration for Panasonic washers and washer-dryers that are
@@ -41,11 +41,13 @@ an issue with your product number.
 
 ## Installation
 
-### HACS (custom repository)
+### HACS
 
-1. HACS → ⋮ (top-right) → **Custom repositories**
-2. Add `https://github.com/wakimichidev/ha-panasonic-smartlaundry` with type **Integration**
-3. Install **Panasonic SmartLaundry (スマホで洗濯)**, then restart Home Assistant
+1. Open HACS and search for **Panasonic SmartLaundry (スマホで洗濯)**
+2. Download it, then restart Home Assistant
+
+If the search does not find it, add `https://github.com/wakimichidev/ha-panasonic-smartlaundry` under HACS → ⋮ (top-right) →
+**Custom repositories** with type **Integration**, then download it.
 
 ### Manual
 
