@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.6 (2026-12-29)
+
+- Remote start and Reserve no longer fill in a value the washer did not report. If the sub mode (`00F1`, わたし流プラス courses) or the
+  detergent / softener dispenser mode (`0132` / `0133`) is missing from the washer's answer, nothing is sent and the reason is shown.
+  Earlier versions sent "no sub mode" or "use the washer's setting" instead, which could change what was set on the washer.
+- Both are also refused when the door state (`00B0`) could not be read, on models that report it. Earlier versions only refused an open door.
+
 ## 0.3.5 (2026-12-29)
 
 - Remote control: pause, stop and resume are removed on all models. The official app does not send them; the only washer tested

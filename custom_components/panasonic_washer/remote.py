@@ -44,9 +44,19 @@ def remote_course_options(profile: ModelProfile) -> dict[str, int]:
     }
 
 
-def _input_mode_flag(raw: str | None) -> str:
+def _required_value(epcs: dict[str, str], epc: str, label: str) -> str:
+    """送る値のもとになる本体の今の値. 答えに欠けていたら、決め打ちで埋めずに断る(0.3.6)."""
+    raw = epcs.get(epc)
+    if not raw:
+        raise RemoteOperationError(
+            f"洗濯機の{label}(0x{epc})を読めなかったので、送りませんでした。もう一度押してください"
+        )
+    return raw.upper()
+
+
+def _input_mode_flag(raw: str) -> str:
     """アプリと同じく、本体の今の投入モードが手動(00)なら 00、それ以外は FF(家電設定を利用)."""
-    return "00" if (raw or "").upper() == "00" else "FF"
+    return "00" if raw == "00" else "FF"
 
 
 def course_cmds(
@@ -60,14 +70,14 @@ def course_cmds(
     cmds: dict[str, str] = {"00D0": f"{course.value:02X}"}
     if course.related_cmd_id:
         # サブモード(わたし流プラスは 00F1). HA には選ぶ場所がないので、本体の今の値をそのまま送る
-        # (アプリはアプリの画面で選んだ値を送る). 値がなければ 00(指定なし).
+        # (アプリはアプリの画面で選んだ値を送る).
         epc = course.related_cmd_id
-        cmds[epc] = (epcs.get(epc) or "00").upper()
+        cmds[epc] = _required_value(epcs, epc, "サブモード")
     if course.kind != COURSE_TYPE_DRY:
         # アプリは洗濯〜乾燥・洗濯のコースで投入モードを送る(util/c0 の 01・02). 書き込めない機種では送らない
-        for epc in ("0132", "0133"):
+        for epc, label in (("0132", "洗剤の投入モード"), ("0133", "柔軟剤の投入モード")):
             if profile.supports_set(epc):
-                cmds[epc] = _input_mode_flag(epcs.get(epc))
+                cmds[epc] = _input_mode_flag(_required_value(epcs, epc, label))
     return cmds
 
 
@@ -79,8 +89,11 @@ def check_permitted(epcs: dict[str, str]) -> None:
         )
 
 
-def check_door(epcs: dict[str, str]) -> None:
-    if epcs.get("00B0") == "41":
+def check_door(epcs: dict[str, str], profile: ModelProfile) -> None:
+    """扉が開いていないか. 扉の項目がある機種で読めなかったときも断る(0.3.6)."""
+    if not profile.supports_get("00B0"):
+        return
+    if _required_value(epcs, "00B0", "扉の状態") == "41":
         raise RemoteOperationError("洗濯機の扉が開いています")
 
 
@@ -91,11 +104,11 @@ def check_not_paused(epcs: dict[str, str]) -> None:
         )
 
 
-def check_ready_to_start(epcs: dict[str, str]) -> None:
+def check_ready_to_start(epcs: dict[str, str], profile: ModelProfile) -> None:
     """スタート・予約の前の本体の状態の確認. だめなら RemoteOperationError."""
     if epcs.get("0080") != "30":
         raise RemoteOperationError("洗濯機の電源が入っていません")
-    check_door(epcs)
+    check_door(epcs, profile)
     check_permitted(epcs)
     check_not_paused(epcs)
     if epcs.get("0121") != "00":
@@ -106,7 +119,7 @@ def build_start(
     course: CourseInfo, epcs: dict[str, str], profile: ModelProfile
 ) -> dict[str, str]:
     """いますぐスタート(isNew は常に真): 00B2 = 41 とコース一式."""
-    check_ready_to_start(epcs)
+    check_ready_to_start(epcs, profile)
     # 本体が並び順に適用する場合に備え、コースを先に、開始(00B2)を最後に置く
     cmds = course_cmds(course, epcs, profile)
     cmds["00B2"] = OP_START
@@ -163,7 +176,7 @@ def build_reserve(
     profile: ModelProfile,
 ) -> dict[str, str]:
     """予約(新規、isNew 真): 0092 = 今から終了まで、0090 = 41、コース一式."""
-    check_ready_to_start(epcs)
+    check_ready_to_start(epcs, profile)
     if not (profile.supports_set("0090") and profile.supports_set("0092")):
         raise RemoteOperationError("この機種は予約を書き込めません")
     if course.specifiable_time == 0:

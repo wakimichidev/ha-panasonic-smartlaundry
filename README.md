@@ -120,7 +120,7 @@ A dashboard card example (needs [button-card](https://github.com/custom-cards/bu
 - **Reserve** sends a finish-time reservation. The finish time must be at least the course's minimum time from now (10-minute steps)
   and within 24 hours. If the time of day has already passed, the next day is used.
 - Start and Reserve are sent only when the washer itself could be read (three attempts). If it could not, nothing is sent and
-  the reason is shown; press the button again.
+  the reason is shown; press the button again. The same applies when the answer lacks the sub mode or the dispenser mode to send.
 - If the washer refuses, the reason is shown and nothing is retried. If the connection breaks after sending, the result is reported as
   unknown: check the washer before pressing again. Start and Reserve are blocked for 15 seconds after one was sent.
 - Keep the course in **Remote course** the same as the one selected on the washer; starting with a different course has not been

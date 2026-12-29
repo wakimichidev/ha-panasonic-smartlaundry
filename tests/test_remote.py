@@ -44,6 +44,20 @@ fin = datetime(2026, 12, 18, 7, 0, tzinfo=JST)
 check('0092 = 12:57(秒は今の側を 0 にそろえる)→ 0C39', remote.relative_time_hex(fin, now) == '0C39', remote.relative_time_hex(fin, now))
 check('reserve(0090 が最後)', list(remote.build_reserve(C(0x21), READY, fin, now, P).items()) == [('00D0', '21'), ('0132', 'FF'), ('0133', 'FF'), ('0092', '0C39'), ('0090', '41')])
 check('start(00B2 が最後)', list(remote.build_start(C(0x4F), READY, P))[-1] == '00B2')
+# 0.3.6: 送る値のもとが読めなければ、決め打ちで埋めずに断る
+FULL = {**READY, '00F1': '03', '0132': '02', '0133': '00'}
+check('わたし流プラスは本体の今のサブモードを送る', remote.build_start(C(0x4F), FULL, P)['00F1'] == '03')
+check('投入モード 手動は 00・ほかは FF', [remote.build_start(C(0x21), FULL, P)[e] for e in ('0132', '0133')] == ['FF', '00'])
+for epc, cid in (('00F1', 0x4F), ('0132', 0x21), ('0133', 0x21), ('00B0', 0x21)):
+    for label, value in (('ない', None), ('空', '')):
+        bad = {k: v for k, v in FULL.items() if k != epc}
+        if value is not None: bad[epc] = value
+        for name, build in (('start', lambda: remote.build_start(C(cid), bad, P)), ('reserve', lambda: remote.build_reserve(C(cid), bad, fin, now, P))):
+            try:
+                build(); check(f'{name} {epc} が{label}ときは断る', False)
+            except remote.RemoteOperationError as e:
+                check(f'{name} {epc} が{label}ときは断る', '読めなかった' in str(e), str(e))
+check('サブモードのないコースは 00F1 がなくても送れる', '00F1' not in remote.build_start(C(0x21), {k: v for k, v in FULL.items() if k != '00F1'}, P))
 for resp, msg in [({'results': [{'cmd_result': True}]}, None), ({'results': [{'cmd_result': False}]}, '受け付けません'), ({'results': [{}]}, '分かりません'), ({}, '分かりません')]:
     try:
         remote.check_write_result(resp); check(f'result {resp}', msg is None)
@@ -247,6 +261,7 @@ sc['get'] = [k for k in sc['get'] if k not in ('00ED', '00DC', '00B0', '0090', '
 sc['set'] = [k for k in sc['set'] if k not in ('0090', '0092', '0132', '0133')]
 T = profile_mod.ModelProfile.from_server(dev, P.raw['laundry_command'])
 check('項目のない機種は扉・予約を作らない', not profile_mod.entity_supported(T, 'door_open') and not profile_mod.entity_supported(T, 'reservation') and not profile_mod.entity_supported(T, 'remote_reserve') and profile_mod.entity_supported(T, 'remote_start'))
+check('扉の項目がない機種は 00B0 がなくても送れる', remote.build_start(T.remote_course(0x21), {k: v for k, v in READY.items() if k != '00B0'}, T)['00B2'] == '41')
 check('投入モードを書き込めない機種は送らない', remote.build_start(T.remote_course(0x21), READY, T) == {'00D0': '21', '00B2': '41'})
 try:
     remote.build_reserve(T.remote_course(0x21), READY, fin, now, T); check('予約を書き込めない機種', False)
