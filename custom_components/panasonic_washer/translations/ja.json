@@ -112,13 +112,7 @@
         "name": "今すぐ更新(強制 fresh)"
       },
       "remote_start": {
-        "name": "遠隔スタート(一時停止中は再開)"
-      },
-      "remote_pause": {
-        "name": "遠隔一時停止"
-      },
-      "remote_stop": {
-        "name": "遠隔停止"
+        "name": "遠隔スタート"
       },
       "remote_reserve": {
         "name": "予約する"

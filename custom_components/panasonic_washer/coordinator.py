@@ -349,10 +349,10 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return cid if self.profile.remote_course(cid) is not None else None
 
     async def async_remote(self, action: str) -> None:
-        """遠隔操作を 1 回送る. action: start / pause / stop / reserve / cancel_reservation.
+        """遠隔操作を 1 回送る. action: start / reserve / cancel_reservation.
 
         送る前に本体の値を取り直して確かめ、だめなら送らずに HomeAssistantError.
-        スタート・再開・予約は、本体から直接読めたときだけ送る(サーバーの取り置きの値では送らない).
+        スタート・予約は、本体から直接読めたときだけ送る(サーバーの取り置きの値では送らない).
         送った後は失敗でも再試行せず、すぐ取り直す. 要求と応答は INFO で残す.
         """
         if self._remote_lock.locked():
@@ -409,17 +409,11 @@ class PanasonicWasherCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         now = dt_util.now()
         try:
             if action == "start":
-                if epcs.get("0121") == "0C":
-                    cmds = remote.build_resume(epcs)
-                else:
-                    course = self.profile.remote_course(self.selected_remote_course(epcs))
-                    if course is None:
-                        raise remote.RemoteOperationError("遠隔操作のコースを選んでください")
-                    cmds = remote.build_start(course, epcs, self.profile)
-            elif action == "pause":
-                cmds = remote.build_pause(epcs)
-            elif action == "stop":
-                cmds = remote.build_stop(epcs)
+                remote.check_not_paused(epcs)
+                course = self.profile.remote_course(self.selected_remote_course(epcs))
+                if course is None:
+                    raise remote.RemoteOperationError("遠隔操作のコースを選んでください")
+                cmds = remote.build_start(course, epcs, self.profile)
             elif action == "cancel_reservation":
                 cmds = remote.build_cancel_reservation(epcs)
             elif action == "reserve":

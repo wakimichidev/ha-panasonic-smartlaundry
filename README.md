@@ -95,7 +95,7 @@ does not have are not created.
 | `binary_sensor` Abnormal, Child lock, Reservation | as named |
 | `binary_sensor` Detergent low / Softener low | dispenser tank level (drum models; top-load models do not report it) |
 | `button` Refresh now | reads fresh values from the washer |
-| `button` Remote start, Reserve, Cancel reservation (pause / stop on models other than NA-VX9800) | remote commands (see below) |
+| `button` Remote start, Reserve, Cancel reservation | remote commands (see below) |
 | `select` Remote course | the course to send with Remote start / Reserve (defaults to the course selected on the washer) |
 | `time` Reservation finish time | when a reserved run should be **finished** |
 
@@ -106,18 +106,20 @@ A dashboard card example (needs [button-card](https://github.com/custom-cards/bu
 > [!NOTE]
 > **Tested on NA-VX9800L (2026-12-17):** finish-time reservation, cancel reservation and start (with course) work.
 > **Pause and stop are refused** by the washer (HTTP 400 `L3E11-018-1302`), before and while running; the official app does not offer
-> them either. On NA-VX9800 those two buttons are therefore not created (0.3.1). Other models still get them, untested.
+> them either. Resume could not be tested. The integration therefore has no pause, stop or resume on any model (0.3.5).
+> Other models have not been tested.
 > Details: [docs/device_spec.md](docs/device_spec.md), 10.5.
 
 - The washer accepts commands only while its **遠隔 (remote) button** has been pressed and the lamp is lit. The remote buttons are
   unavailable otherwise. Someone has to load the drum and close the door — the lamp is the physical safety gate.
 - Before sending, the integration reads the washer again and refuses (without sending) unless it is switched on, the door is closed,
   remote operation is permitted and a course is selected.
-- **Remote start** sends the course from **Remote course** together with the start, like the app. While paused (from the washer), it resumes.
+- **Remote start** sends the course from **Remote course** together with the start, like the app. While the washer is
+  paused, nothing is sent and the reason is shown; resume on the washer.
 - Stopping on the washer turns remote operation off; press the **遠隔** button again to use the remote buttons.
 - **Reserve** sends a finish-time reservation. The finish time must be at least the course's minimum time from now (10-minute steps)
   and within 24 hours. If the time of day has already passed, the next day is used.
-- Start, resume and Reserve are sent only when the washer itself could be read (three attempts). If it could not, nothing is sent and
+- Start and Reserve are sent only when the washer itself could be read (three attempts). If it could not, nothing is sent and
   the reason is shown; press the button again.
 - If the washer refuses, the reason is shown and nothing is retried. If the connection breaks after sending, the result is reported as
   unknown: check the washer before pressing again. Start and Reserve are blocked for 15 seconds after one was sent.
@@ -140,7 +142,7 @@ Japanese names where your model's server name means the same as on NA-VX9800, an
 - Forced reads (`Refresh now`, end of a stage) often fail with HTTP 400 `L2E06-018-1306`; the integration then uses Panasonic's cached
   status. The official app sees the same.
 - Phase values 20 (firmware update) and 28 (data download) are shown by name, but the state is `unknown`.
-- Pause and stop cannot be done remotely on NA-VX9800 (see [Remote control](#remote-control)).
+- Pause, stop and resume cannot be done remotely (see [Remote control](#remote-control)).
 
 ## Documentation
 

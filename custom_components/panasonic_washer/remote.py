@@ -10,16 +10,15 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any
 
-from .const import COURSE_TYPE_DRY
+from .const import COURSE_TYPE_DRY, PHASE_PAUSED
 from .profile import CourseInfo, ModelProfile
 
 # 書き込みの cmd_type(アプリの enum util/i: 02 = WriteRequestResponseRequired)
 CMD_TYPE_WRITE = "02"
 
-# 0x00B2 洗濯・乾燥設定(アプリの enum util/w)
+# 0x00B2 洗濯・乾燥設定(アプリの enum util/w). 一時停止(42)・停止(43)と、41 だけを送る再開は、
+# アプリにない操作で実機で通ることを確かめていないので、送らない(0.3.5、docs/device_spec.md 10.5)
 OP_START = "41"
-OP_PAUSE = "42"
-OP_STOP = "43"
 
 # 0x0090 ON タイマ予約設定(アプリの enum util/p)
 RESERVATION_ON = "41"
@@ -85,12 +84,20 @@ def check_door(epcs: dict[str, str]) -> None:
         raise RemoteOperationError("洗濯機の扉が開いています")
 
 
+def check_not_paused(epcs: dict[str, str]) -> None:
+    if epcs.get("0121") == PHASE_PAUSED:
+        raise RemoteOperationError(
+            "洗濯機が一時停止中です。再開は洗濯機で操作してください"
+        )
+
+
 def check_ready_to_start(epcs: dict[str, str]) -> None:
     """スタート・予約の前の本体の状態の確認. だめなら RemoteOperationError."""
     if epcs.get("0080") != "30":
         raise RemoteOperationError("洗濯機の電源が入っていません")
     check_door(epcs)
     check_permitted(epcs)
+    check_not_paused(epcs)
     if epcs.get("0121") != "00":
         raise RemoteOperationError("コースを選んで待っている状態ではありません")
 
@@ -104,31 +111,6 @@ def build_start(
     cmds = course_cmds(course, epcs, profile)
     cmds["00B2"] = OP_START
     return cmds
-
-
-def build_resume(epcs: dict[str, str]) -> dict[str, str]:
-    """一時停止(0x0121 = 0C)からの再開. アプリにはない操作で、00B2 = 41 だけを送る."""
-    if epcs.get("0121") != "0C":
-        raise RemoteOperationError("一時停止中ではありません")
-    check_door(epcs)
-    check_permitted(epcs)
-    return {"00B2": OP_START}
-
-
-def build_pause(epcs: dict[str, str]) -> dict[str, str]:
-    """一時停止. アプリにはない操作(00B2 = 42)."""
-    if epcs.get("0080") != "30":
-        raise RemoteOperationError("洗濯機の電源が入っていません")
-    if epcs.get("0121") == "0C":
-        raise RemoteOperationError("すでに一時停止中です")
-    return {"00B2": OP_PAUSE}
-
-
-def build_stop(epcs: dict[str, str]) -> dict[str, str]:
-    """停止. アプリにはない操作(00B2 = 43)."""
-    if epcs.get("0080") != "30":
-        raise RemoteOperationError("洗濯機の電源が入っていません")
-    return {"00B2": OP_STOP}
 
 
 def build_cancel_reservation(epcs: dict[str, str]) -> dict[str, str]:

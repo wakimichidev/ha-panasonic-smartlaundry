@@ -114,12 +114,6 @@
       "remote_start": {
         "name": "Remote start"
       },
-      "remote_pause": {
-        "name": "Remote pause"
-      },
-      "remote_stop": {
-        "name": "Remote stop"
-      },
       "remote_reserve": {
         "name": "Remote reserve"
       },

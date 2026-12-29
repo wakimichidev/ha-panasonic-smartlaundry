@@ -36,9 +36,7 @@ try:
     remote.build_start(C(0x81), READY, P); check('start 選べないコース', False)
 except remote.RemoteOperationError as e:
     check('start 選べないコース', True, str(e))
-check('resume', remote.build_resume({'0121': '0C', '0100': '01'}) == {'00B2': '41'})
-check('pause', remote.build_pause({'0080': '30', '0121': '05'}) == {'00B2': '42'})
-check('stop', remote.build_stop({'0080': '30'}) == {'00B2': '43'})
+check('一時停止・停止・再開の組み立てがない(0.3.5)', not any(hasattr(remote, n) for n in ('build_pause', 'build_stop', 'build_resume', 'OP_PAUSE', 'OP_STOP')))
 check('cancel', remote.build_cancel_reservation({'0100': '01'}) == {'0090': '42'})
 now = datetime(2026, 12, 17, 18, 3, 25, tzinfo=JST)
 check('earliest おまかせ 420 分 → 10 分切り上げ', remote.earliest_finish(C(0x21), now) == datetime(2026, 12, 18, 1, 10, tzinfo=JST))
@@ -91,8 +89,10 @@ async def run():
     await c.async_remote('start')
     check('coord start HA で選んだコース', c.client.sent[0][0] == {'id': '00D0', 'params': [{'value': '61'}]} and c.remote_course is None)
     c = make({**READY, '0121': '0C'}, resp=OK)
-    await c.async_remote('start')
-    check('coord 一時停止中のスタートは再開', c.client.sent == [remote.to_request_cmds({'00B2': '41'})])
+    try:
+        await c.async_remote('start'); check('coord 一時停止中のスタートは送らない', False)
+    except HAErr as e:
+        check('coord 一時停止中のスタートは送らない', c.client.sent == [] and '一時停止中' in str(e), str(e))
     c = make({**READY, '0100': '02'}, resp=OK)
     try:
         await c.async_remote('start'); check('coord 許可なしは送らない', False)
@@ -119,8 +119,13 @@ async def run():
     except HAErr as e:
         check('coord 本体が選べないコース', 'コースを選んで' in str(e) and c.client.sent == [], str(e))
     c = make({'0080': '30', '0121': '05', '0100': '01'}, resp=OK)
-    await c.async_remote('pause'); await c.async_remote('stop'); await c.async_remote('cancel_reservation')
-    check('coord pause/stop/cancel', [x[0] for x in c.client.sent] == [{'id': '00B2', 'params': [{'value': '42'}]}, {'id': '00B2', 'params': [{'value': '43'}]}, {'id': '0090', 'params': [{'value': '42'}]}])
+    for action in ('pause', 'stop', 'resume'):
+        try:
+            await c.async_remote(action); check(f'coord {action} は送らない', False)
+        except HAErr as e:
+            check(f'coord {action} は送らない', c.client.sent == [], str(e))
+    await c.async_remote('cancel_reservation')
+    check('coord cancel', [x[0] for x in c.client.sent] == [{'id': '0090', 'params': [{'value': '42'}]}])
     # 古い HA の選択を捨てる
     c = make(READY, resp=OK); c.remote_course = 0x61
     c.client.epcs = READY; c.data = await c._async_update_data()
@@ -163,13 +168,11 @@ async def run_api():
         check('send_write 400 は理由つきで失敗・1 回だけ', 'L2E06-018-1306' in str(e) and len(cl._session.posts) == 1, str(e))
 asyncio.run(run_api())
 
-# ── 0.3.1: 実機で断られた操作は作らない ──
+# ── 0.3.5: 実機で確かめていない操作(一時停止・停止)は、どの機種でも作らない ──
 _pf = __import__('importlib').import_module('pw.profile')
 _vx = _pf.ModelProfile.bundled('NA-VX9800')
-check('NA-VX9800 は一時停止・停止を作らない', not _pf.entity_supported(_vx, 'remote_pause') and not _pf.entity_supported(_vx, 'remote_stop'))
 check('NA-VX9800 はスタート・予約・キャンセルを作る', all(_pf.entity_supported(_vx, k) for k in ('remote_start', 'remote_reserve', 'remote_cancel_reservation')))
-_other = _pf.ModelProfile.bundled('NA-VX9800'); _other.com_id = 'NA-OTHER'
-check('ほかの機種は一時停止・停止を作る(未試験)', _pf.entity_supported(_other, 'remote_pause') and _pf.entity_supported(_other, 'remote_stop'))
+check('書き込みの表に一時停止・停止がない', not {'remote_pause', 'remote_stop'} & set(_pf.ENTITY_SET_EPCS))
 
 # ── button・select・time の読み込みと値 ──
 import types, enum
@@ -205,7 +208,7 @@ async def run_ent():
     c.async_remote = _remote; c.async_request_force_refresh = _force
     for d in btn.BUTTON_DESCRIPTIONS:
         await btn.PanasonicWasherButton(c, Entry2(), d).async_press()
-    check('button の振り分け', pressed == ['force', 'start', 'pause', 'stop', 'reserve', 'cancel_reservation'], str(pressed))
+    check('button の振り分け', pressed == ['force', 'start', 'reserve', 'cancel_reservation'], str(pressed))
     for allowed in (True, False, None):
         c.data = {'raw_epcs': READY, 'remote_enabled': allowed}
         av = {d.key: btn.PanasonicWasherButton(c, Entry2(), d).available for d in btn.BUTTON_DESCRIPTIONS}
@@ -232,10 +235,10 @@ async def run_generic():
     except HAErr as e:
         check('generic は遠隔操作を送らない', c.client.sent == [], str(e))
     c = make(READY, resp=OK)
-    await c.async_remote('pause')
+    await c.async_remote('cancel_reservation')
     check('取り直しは機種の get の表で', c.client.keys == P.get_keys)
 asyncio.run(run_generic())
-check('VX9800 は一時停止・停止のほかエンティティを全部作る', all(profile_mod.entity_supported(P, k) for k in list(profile_mod.ENTITY_GET_EPCS) + list(profile_mod.ENTITY_SET_EPCS) + ['state', 'force_refresh'] if k not in ('remote_pause', 'remote_stop')))
+check('VX9800 はエンティティを全部作る', all(profile_mod.entity_supported(P, k) for k in list(profile_mod.ENTITY_GET_EPCS) + list(profile_mod.ENTITY_SET_EPCS) + ['state', 'force_refresh']))
 check('generic は読み取りは作り、遠隔操作は作らない', all(profile_mod.entity_supported(G, k) for k in profile_mod.ENTITY_GET_EPCS) and not any(profile_mod.entity_supported(G, k) for k in profile_mod.ENTITY_SET_EPCS))
 check('generic は select の選択肢なし', remote.remote_course_options(G) == {})
 # 合成: 縦型・乾燥なし・扉と予約の項目がない機種

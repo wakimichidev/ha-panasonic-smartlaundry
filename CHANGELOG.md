@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.5 (2026-12-29)
+
+- Remote control: pause, stop and resume are removed on all models. The official app does not send them; the only washer tested
+  (NA-VX9800L) refused pause and stop, and resume could not be tested. Pause and stop buttons created by earlier versions are removed
+  from the entity registry; remove them from your dashboards and automations if you used them.
+- **Remote start** while the washer is paused sends nothing and shows the reason; resume on the washer. Start, Reserve and
+  Cancel reservation are unchanged.
+
 ## 0.3.4 (2026-12-23)
 
 Includes 0.3.3, which was not released separately.

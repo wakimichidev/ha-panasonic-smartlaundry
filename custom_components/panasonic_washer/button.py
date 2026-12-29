@@ -31,15 +31,8 @@ BUTTON_DESCRIPTIONS: tuple[ButtonEntityDescription, ...] = (
         icon="mdi:refresh",
     ),
     # 遠隔操作(0.1.15). 洗濯機で「遠隔操作」ボタンを押したときだけ受け付ける.
-    # remote_start は一時停止中なら再開(00B2 = 41 だけ)を送る.
     ButtonEntityDescription(
         key="remote_start", translation_key="remote_start", icon="mdi:play"
-    ),
-    ButtonEntityDescription(
-        key="remote_pause", translation_key="remote_pause", icon="mdi:pause"
-    ),
-    ButtonEntityDescription(
-        key="remote_stop", translation_key="remote_stop", icon="mdi:stop"
     ),
     ButtonEntityDescription(
         key="remote_reserve",
@@ -53,10 +46,11 @@ BUTTON_DESCRIPTIONS: tuple[ButtonEntityDescription, ...] = (
     ),
 )
 
+# Buttons that 0.3.0-0.3.4 created and no version creates any more (0.3.5).
+_RETIRED_KEYS: tuple[str, ...] = ("remote_pause", "remote_stop")
+
 _REMOTE_ACTIONS: dict[str, str] = {
     "remote_start": "start",
-    "remote_pause": "pause",
-    "remote_stop": "stop",
     "remote_reserve": "reserve",
     "remote_cancel_reservation": "cancel_reservation",
 }
@@ -73,15 +67,18 @@ async def async_setup_entry(
         for desc in BUTTON_DESCRIPTIONS
         if entity_supported(coordinator.profile, desc.key)
     ]
-    # Remove buttons an earlier version created but this model does not get
-    # (e.g. pause/stop on NA-VX9800, 0.3.1), so they do not linger as orphans.
+    # Remove buttons an earlier version created but this version does not
+    # (retired ones, or ones this model does not get), so they do not linger as orphans.
     registry = er.async_get(hass)
     appliance_id = entry.data[CONF_APPLIANCE_ID]
-    for desc in BUTTON_DESCRIPTIONS:
-        if entity_supported(coordinator.profile, desc.key):
-            continue
+    unsupported = [
+        desc.key
+        for desc in BUTTON_DESCRIPTIONS
+        if not entity_supported(coordinator.profile, desc.key)
+    ]
+    for key in (*_RETIRED_KEYS, *unsupported):
         entity_id = registry.async_get_entity_id(
-            "button", DOMAIN, f"{appliance_id}_{desc.key}"
+            "button", DOMAIN, f"{appliance_id}_{key}"
         )
         if entity_id:
             registry.async_remove(entity_id)
